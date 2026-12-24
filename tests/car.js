@@ -1,0 +1,3 @@
+// машины вблизи с четырёх сторон: node car.js
+const {open}=require('./lib.js');(async()=>{const {b,p}=await open();await p.play();await p.evaluate(()=>{$('hud').hidden=true;ENEMY.upd=()=>{};W.t=11;W.fog=W.fogT=.1;W.wxT=999;HANDS.root.visible=false});
+for(const [n,x,z,a] of [['c',-58,402,.3],['v',262,428,1],['w',350,-318,1.4]]){for(let i=0;i<4;i++){await p.evaluate(([x,z,a,i])=>{const t=a+.6+i*Math.PI/2,r=5;P.x=x+Math.sin(t)*r;P.z=z+Math.cos(t)*r;P.y=groundAt(P.x,P.z);P.yaw=t;P.pitch=-.16;P.hp=100;W.t=11},[x,z,a,i]);await p.evaluate(()=>{P.cam(.01);TREES.upd(true);updSky(.01)});await p.shot('car_'+n+i)}}await b.close()})();

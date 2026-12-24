@@ -1,0 +1,4 @@
+// шаг и бег по кадрам: node move.js
+const {open}=require('./lib.js');(async()=>{const {b,p}=await open();await p.play();await p.evaluate(()=>{$('hud').hidden=true;W.t=11;W.fog=W.fogT=.1;W.wxT=999;ENEMY.upd=()=>{};FAUNA.upd=()=>{};window.go=(k,pit)=>{P.x=-56;P.z=430;P.y=groundAt(-56,430);P.yaw=.05;P.pitch=pit;P.st=100;for(const q in inp.keys)inp.keys[q]=false;for(const q of k)inp.keys[q]=true};window.run=n=>{for(let i=0;i<n;i++){step(1/60);view(1/60)}}});
+for(const [n,k,pit] of [['wd',['KeyW'],-1.15],['wk',['KeyW'],-.1],['rd',['KeyW','ShiftLeft'],-1.0],['rk',['KeyW','ShiftLeft'],-.1]]){await p.evaluate(([k,pit])=>{go(k,pit);run(50)},[k,pit]);for(let i=0;i<4;i++){await p.evaluate(()=>run(9));await p.shot('m_'+n+i)}console.log(n,await p.evaluate(()=>[P.spd.toFixed(2),P.running].join()))}
+await b.close()})();

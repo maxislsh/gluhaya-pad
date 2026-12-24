@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Глухая Падь</title>
+<meta name="claude:search" content="Браузерная 3D-игра на выживание «Глухая Падь» от первого лица. Игрок бродит по брошенной осенней долине с деревнями, лесом и озером, ищет еду, воду, одежду и оружие, прячется от заболевших людей, охотится, жжёт костры и чинит радиопередатчик, чтобы вызвать вертолёт. Мрачная таёжная осень, дождь, туман и ночь с фонарём. Для одного игрока, с клавиатуры или телефона.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b211c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kelly+Slab&family=PT+Sans+Narrow:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/192.png">
+<link rel="icon" href="icons/192.png">
+</head>
+<body>
+<canvas id="c" aria-label="Игровой мир"></canvas>
+<div id="hud" hidden>
+  <div id="comp" aria-hidden="true"><div id="cstrip"></div><i></i></div>
+  <button id="goal" aria-label="Текущая цель, открыть карту"><b></b><span></span></button>
+  <div id="clock"></div>
+  <div id="cross"></div><div id="scope" hidden></div>
+  <div id="prompt" hidden></div>
+  <div id="act" hidden><span></span><i><u></u></i></div>
+  <div id="bossb" hidden><b>Первый</b><i><u></u></i></div>
+  <div id="timer" hidden></div>
+  <div id="say" hidden></div>
+  <button id="rad" hidden></button>
+  <div id="pal" hidden></div>
+  <div id="fishb" hidden><b></b><i><u></u></i></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="stats"></div>
+  <div id="ammo" hidden></div>
+  <div id="hot"></div>
+</div>
+<div id="big" aria-live="polite"><h2></h2><p></p></div>
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button id="tFire" aria-label="Удар или выстрел"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg></button>
+  <button id="tAim" aria-label="Прицел"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.500"/></svg></button>
+  <button id="tUse" aria-label="Действие"><svg viewBox="0 0 24 24"><path d="M7 12V5.500a1.500 1.500 0 013 0V11V4a1.500 1.500 0 013 0v7V5.500a1.500 1.500 0 013 0V13V8.500a1.500 1.500 0 013 0V15q0 7-6 7-4 0-6-3l-4-6q1.500-2 4-1z"/></svg></button>
+  <button id="tBash" aria-label="Удар прикладом"><svg viewBox="0 0 24 24"><path d="M4 18l6-6 3 3-6 6zM12 13l5-5M15 4l2 2M19 9l2 2M18 3l3 3"/></svg></button>
+  <button id="tJump" aria-label="Прыжок"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button>
+  <button id="tCr" aria-label="Присесть"><svg viewBox="0 0 24 24"><path d="M12 4v13M5 11l7 7 7-7M4 21h16"/></svg></button>
+  <button id="tRel" aria-label="Перезарядить"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.500-5.800M20 3v5h-5"/></svg></button>
+  <button id="tLt" aria-label="Фонарь"><svg viewBox="0 0 24 24"><path d="M3 9h9l5-3v12l-5-3H3zM20 9l2-1M20 15l2 1M20.500 12h2"/></svg></button>
+  <button id="tInv" aria-label="Рюкзак"><svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="16" rx="4"/><path d="M9 6q0-4 3-4t3 4M8 14h8v5H8z"/></svg></button>
+  <button id="tMap" aria-label="Карта"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg></button>
+  <button id="tMenu" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</div>
+<div id="inv" class="pan" hidden>
+  <section id="near"><h2>Рядом</h2><div class="grid"></div><div id="craft"></div></section>
+  <section id="bag"><h2>Рюкзак <em></em></h2><div class="grid"></div></section>
+  <section id="self"><h2>На себе</h2><div id="eq"></div><div id="info"></div></section>
+  <button class="x" aria-label="Закрыть">Закрыть</button>
+</div>
+<div id="mapv" class="pan" hidden><canvas id="map"></canvas><aside><h2>Карта долины</h2><p id="mgoal"></p><ul id="leg"></ul><p id="mnotes"></p></aside><button class="x">Закрыть</button></div>
+<div id="note" class="pan" hidden><article><h2></h2><p></p><button class="x">Убрать</button></article></div>
+<div id="menu" class="pan" hidden><div class="card"><h2></h2><div id="mb"></div></div></div>
+<main id="start">
+  <div id="ttl"><h1>Глухая<br>Падь</h1><p>Осень. Долина закрыта. Люди охрипли, а потом перестали быть людьми. Найди еду, согрейся и вызови помощь.</p>
+  <div id="go"><button id="bPlay" class="pri" disabled>Готовлю долину…</button><button id="bNew" hidden>Начать заново</button><button id="bSet">Настройки</button><button id="bHelp">Управление</button></div></div>
+</main>
+<div id="fade"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="data/tex.js"></script><script src="data/people.js"></script>
+<script src="js/core.js"></script><script src="js/build.js"></script><script src="js/human.js"></script><script src="js/world.js"></script><script src="js/places.js"></script><script src="js/items.js"></script><script src="js/models.js"></script><script src="js/player.js"></script><script src="js/hands.js"></script><script src="js/enemy.js"></script><script src="js/sound.js"></script><script src="js/quest.js"></script><script src="js/gfx.js"></script><script src="js/ui.js"></script><script src="js/search.js"></script><script src="js/men.js"></script><script src="js/car.js"></script><script src="js/home.js"></script><script src="js/events.js"></script><script src="js/arms.js"></script><script src="js/wound.js"></script><script src="js/wild.js"></script><script src="js/base.js"></script><script src="js/deep.js"></script><script src="js/guide.js"></script>
+<script src="js/people.js"></script>
+<script src="js/gang.js"></script>
+<script src="js/city.js"></script>
+<script src="js/ride.js"></script>
+<script src="js/mood.js"></script><script src="js/moves.js"></script>
+<script src="js/story.js"></script><script src="js/dam.js"></script><script src="js/town.js"></script><script src="js/main.js"></script>
+</body>
+</html>

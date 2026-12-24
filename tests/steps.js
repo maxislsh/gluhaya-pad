@@ -1,0 +1,2 @@
+// сколько шагов в секунду слышно: node steps.js
+const {open}=require('./lib.js');(async()=>{const {b,p}=await open();await p.play();console.log(await p.evaluate(()=>{const o={};ENEMY.upd=()=>{};for(const [n,sp,run] of [['шаг',null,0],['бег',null,1]]){let c=0;const f=SND.step;SND.step=()=>c++;P.x=-56;P.z=430;P.y=groundAt(P.x,P.z);P.st=100;P.spd=run?5.6:3;P.running=!!run;const b0=P.bob;const src=P.step.toString().match(/this\.bob \+= [^;]+/)[0];o[n]=[src,P.spd*(run?.5:.62)];SND.step=f}o.opt=OPT.steps;return JSON.stringify(o)}));await b.close()})()

@@ -1,0 +1,3 @@
+// виды: node look.js имя x z yaw pitch час [туман дождь]
+const {open}=require('./lib.js');(async()=>{const {b,p}=await open();await p.play();for(const a of process.argv.slice(2)){const [n,x,z,y,q,t,f,r]=a.split(',');await p.evaluate(([x,z,y,q,t,f,r])=>{P.x=+x;P.z=+z;P.y=groundAt(P.x,P.z);P.yaw=+y;P.pitch=+q;W.t=+t;W.fog=W.fogT=+(f||.2);W.rain=W.rainT=+(r||0);W.wxT=999;W.wet=W.rain;P.hp=100},[x,z,y,q,t,f,r]);await p.sim(.2);await p.evaluate(()=>{GI.upd();TREES.upd(true);UI.n=11;UI.tick()});await p.shot(n);}
+console.log(await p.evaluate(()=>JSON.stringify({trees:W.trees.length,loot:LOOT.length,gi:GI.L.length,doors:DOORS.length,tri:R3.info.render.triangles,bld:BLD.length})));await b.close();})();
