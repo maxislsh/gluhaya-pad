@@ -15,7 +15,7 @@ const LIMB = {
   canRun() { if (this.leg() < .7) return true; if (inp.run && (!this.said || G.time - this.said > 12)) { this.said = G.time; UI.toast('Нога сломана, бежать нельзя. Нужна шина или обезболивающее.', 'bad'); } return false; },
   sp() { return 1 - .45 * this.leg(); }, slow() { return 1 + .6 * this.arm(); }, weak() { return 1 - .4 * this.bad('aR'); },
   hit(d, o) {
-    if (o.raw && !o.z) return; const w = o.why || ''; let k = o.z; if (!k) { const r = Math.random(); k = w === 'волки' || w === 'кабан' ? r < .7 ? pick(['lL', 'lR']) : pick(['aL', 'aR', 0]) : w === 'медведь' ? r < .7 ? pick(['aL', 'aR', 'lL', 'lR']) : 0 : r < .5 ? pick(['aL', 'aR']) : r < .68 ? pick(['lL', 'lR']) : 0; }
+    if (o.raw && !o.z) return; const w = o.why || ''; let k = o.z; if (k === 'body') k = 0; else if (!k) { const r = Math.random(); k = w === 'волки' || w === 'кабан' ? r < .7 ? pick(['lL', 'lR']) : pick(['aL', 'aR', 0]) : w === 'медведь' ? r < .7 ? pick(['aL', 'aR', 'lL', 'lR']) : 0 : r < .5 ? pick(['aL', 'aR']) : r < .68 ? pick(['lL', 'lR']) : 0; }
     for (const q of k === 'legs' ? ['lL', 'lR'] : k ? [k] : []) { const v = P.lm[q]; P.lm[q] = Math.max(0, v - d * 1.35); if (P.fx[q] !== 1 && (P.lm[q] <= 0 && v > 0 || d > 6 && chance((d - 4) * .0085 * DIF[OPT.dif].dmg) || k === 'legs' && d > 12 && q === 'lR')) this.brk(q); } this.hud();
   },
   brk(k) { P.fx[k] = 1; delete P.ft[k]; P.lm[k] = Math.min(P.lm[k], 20); SND.play('crack'); HANDS.kick.x += .2; UI.toast(`Перелом ${LN[k][1]}! ${k[0] === 'l' ? 'Бежать не выйдет' : 'Руки дрожат'}, наложите шину.`, 'bad'); G.did.fx = 1; },

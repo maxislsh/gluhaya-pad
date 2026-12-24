@@ -29,7 +29,7 @@ const TAB = {
   wild: [['mush', 10], ['berry', 8]], veg: [['potato', 10], ['apple', 4]], log: [['wood', 10]]
 };
 const roll = (t, l, R = Math.random) => { const a = TAB[t].filter(q => (q[2] || 1) <= l), s = a.reduce((p, q) => p + q[1], 0); let r = R() * s; for (const q of a) if ((r -= q[1]) <= 0) return q[0]; return a[0][0]; };
-const mkItem = (id, n) => { const d = IT[id], o = { id, n: n ?? (d.max ? d.k === 'ammo' ? 3 + Math.floor(Math.random() * d.max * .4) : 1 + Math.floor(Math.random() * Math.min(3, d.max)) : 1) }; if (d.k === 'gun') { o.a = n === undefined ? Math.floor(Math.random() * (d.mag + 1)) : d.mag; o.w = n === undefined ? 30 + Math.floor(Math.random() * 55) : 100; if (n === undefined) ATT.roll(o); } return o; };
+const mkItem = (id, n) => { const d = IT[id], o = { id, n: n ?? (d.max ? d.k === 'ammo' ? 3 + Math.floor(Math.random() * d.max * .4) : 1 + Math.floor(Math.random() * Math.min(3, d.max)) : 1) }; if (d.k === 'gun') { o.a = n === undefined ? Math.floor(Math.random() * (d.mag + 1)) : d.mag; o.w = n === undefined ? 30 + Math.floor(Math.random() * 55) : 100; if (n === undefined) ATT.roll(o); } if (d.dur) o.d = n === undefined ? Math.round(d.dur * (.35 + Math.random() * .6)) : d.dur; return o; };
 
 let icon; // картинки снимаются с моделей: ICON в models.js
 

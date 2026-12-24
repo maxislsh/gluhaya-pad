@@ -16,7 +16,7 @@ const ATT = {
   // мерка прицела: высота линии прицеливания
   sight(it) { const b = { pistol: .0585, shot: .052, rifle: .085, auto: .079 }[it.id] || 0; return this.has(it, 'dot') ? this.at[it.id].top[1] + .028 : b; },
   put(g, a) { const s = IT[a.id].slot, o = (g.at || []).find(i => IT[i].slot === s); if (o) this.off(g, o); (g.at || (g.at = [])).push(a.id); P.take1(a); SND.play('click'); SKILL.add('craft', .5); if (P.hand === g) HANDS.set(g); },
-  off(g, id) { g.at.splice(g.at.indexOf(id), 1); if (!g.at.length) delete g.at; const d = GST(g); if (g.a > d.mag) { give2(d.am, g.a - d.mag); g.a = d.mag; } give2(id, 1); SND.play('click'); if (P.hand === g) HANDS.set(g); },
+  off(g, id) { g.at.splice(g.at.indexOf(id), 1); if (!g.at.length) delete g.at; const d = GST(g); if (g.a > d.mag) { give2(AMMO.of(g), g.a - d.mag); g.a = d.mag; } give2(id, 1); SND.play('click'); if (P.hand === g) HANDS.set(g); },
   clean(g) { P.doing('Чищу: ' + IT[g.id].n, 5, () => { P.take('gkit'); g.w = Math.min(100, this.wear(g) + 45); g.j = 0; SKILL.add('craft', 1.5); UI.toast(IT[g.id].n + ': состояние ' + Math.round(g.w) + '%.'); UI.hud(); }); UI.close(); },
   // модель оружия вместе с обвесами
   mesh(it) {
@@ -25,9 +25,9 @@ const ATT = {
   roll(it, R = Math.random) { const L = Object.keys(IT).filter(k => this.fits(k, it.id)); if (L.length && R() < .16) it.at = [L[Math.floor(R() * L.length)]]; }
 };
 // свойства оружия с учётом обвесов и состояния
-const GSC = {}; function GST(it) {
+const GSC = {}; let GST = function (it) {
   const d = IT[it.id]; if (d.k !== 'gun') return d; const w = Math.round(ATT.wear(it) / 10), k = it.id + (it.at || []).join() + w; if (GSC[k]) return GSC[k]; const o = GSC[k] = Object.assign({}, d), h = id => ATT.has(it, id); o.sp *= 1 + Math.max(0, 7 - w) * .13; if (h('silen')) { o.v = Math.round(d.v * .32); o.dmg *= .94; o.kick *= .85; o.sil = 1; } if (h('dot')) o.sp *= .55; if (h('pso')) { o.zoom = 4; o.sp *= .4; } if (h('fgrip')) { o.kick *= .66; o.sp *= .85; } if (h('mag45')) { o.mag = 45; o.rel += .3; } if (h('mag16')) o.mag = 16; return o;
-}
+};
 /* ---------- формы ---------- */
 Object.assign(MODEL, {
   silen(M, c) { M.lat([[0, .02], [.011, .02], [.011, .002], [.0165, 0], [.0175, -.004], [.0175, -.145], [.016, -.15], [.0062, -.15], [.0062, -.12]], c, 6, { n: 22 }); this.rotM(M); for (let i = 0; i < 3; i++) M.sk([[-.02 - i * .012, 0, 0, .0181, .0181], [-.026 - i * .012, 0, 0, .0181, .0181]], c, 6, { p: 2, n: 20 }); },
