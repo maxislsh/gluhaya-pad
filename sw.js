@@ -1,5 +1,5 @@
 // Игра без сети: сначала берём свежие файлы, а если сети нет, то последние сохранённые
-const C = 'pad-23';
+const C = 'pad-24';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('pad-') && n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

@@ -5,13 +5,20 @@ const riverZ = x => 70 + 70 * Math.sin(x / 230 + .5) + 18 * Math.sin(x / 70), LA
 // город за перевалом стоит отдельно: ровная земля 4 м и склоны вокруг
 const CITY_H = (x, z) => { const e = Math.max(Math.abs(x + 2000), Math.abs(z)); return e < 168 ? 4 : 4 + smooth(168, 205, e) * 26 + smooth(200, 330, e) * (34 + Math.sin(x * .03) * 9 + Math.cos(z * .026) * 8); };
 // Светлый: ещё одна отдельная земля за городом (x около −4000). Ровный берег, река, склон к плотине и водохранилище. То же самое считает шейдер травы (DH)
-const ZN = x => x < -3000 ? 2 : x < -900 ? 1 : 0, DX = -4000, DLK = 21; // номер земли, середина Светлого, уровень водохранилища
+const ZN = x => x < -5000 ? 3 : x < -3000 ? 2 : x < -900 ? 1 : 0, DX = -4000, DLK = 21; // номер земли, середина Светлого, уровень водохранилища
 const DAM_R = z => 90 + 8 * Math.sin(z / 50), DAM_B = (u, z) => { const f = smooth(-90, -200, z); return smooth(-66, -74, z) * smooth(-14 - f * 60, 14 - f * 60, u) * (1 - smooth(128 + f * 40, 156 + f * 40, u)) * smooth(-400, -330, z); };
 const DAM_A = (x, z) => { const u = x - DX, e = Math.max(Math.abs(u), Math.abs(z)), b = DAM_B(u, z); let h = 4 + 20 * smooth(-14, -66, z) * (1 - smooth(-12, 14, u)) + 22 * smooth(138, 168, u) + (smooth(168, 205, e) * 24 + smooth(200, 330, e) * (32 + Math.sin(x * .03) * 9 + Math.cos(z * .026) * 8)) * (1 - b); h = lerp(h, -2.8, (1 - smooth(11, 22 + Math.max(0, h - 4) * .7, Math.abs(u - DAM_R(z)))) * smooth(-74, -66, z)); return lerp(h, 9, b); };
 const DHM = new Float32Array(107 * 107).fill(NaN), DHG = (i, j) => { const k = j * 107 + i, v = DHM[k]; return v === v ? v : DHM[k] = DAM_A(DX - 212 + i * 4, -212 + j * 4); };
 const DAM_H = (x, z) => { const p = (x - DX + 212) / 4, q = (z + 212) / 4; if (p < 0 || q < 0 || p >= 106 || q >= 106) return DAM_A(x, z); const i = p | 0, j = q | 0, f = p - i, g = q - j, a = DHG(i, j), b = DHG(i + 1, j), c = DHG(i, j + 1), d = DHG(i + 1, j + 1); return f + g < 1 ? a + (b - a) * f + (c - a) * g : d + (c - d) * (1 - f) + (b - d) * (1 - g); };
 const DAM_L = (x, z) => z < -73 ? (DAM_H(x, z) - DLK) * 1.6 : 99, DAM_W = (x, z) => Math.min(z > -62 ? Math.abs(x - DX - DAM_R(z)) - 15.5 : 99, DAM_L(x, z)); // меньше нуля: вода
-const waterD = (x, z) => x < -3000 ? DAM_W(x, z) : x < -900 ? 99 : Math.min(Math.abs(z - riverZ(x)) - 15, Math.hypot(x - LAKE.x, z - LAKE.z) - LAKE.r); // < 0 — вода
+// Соляной: третья земля, порт у моря (x около −6000). Берег с пляжами, причальная стенка, мыс с маяком. Шейдер травы считает то же самое (SA)
+const SX = -6000, SEL = .35, SEA_S = z => -50 + 9 * Math.sin(z / 37);
+const SEA_A = (x, z) => { const u = x - SX, s = SEA_S(z), q = smooth(58, 72, Math.abs(z - 4)), lo = lerp(smooth(-56, -51, u), smooth(s - 16, s + 24, u), q); let h = lerp(-3.2, 4, lo) + q * lo * .7 * Math.sin(u / 9) * Math.sin(z / 11); const e = Math.max(u, Math.abs(z)); h += (smooth(168, 205, e) * 24 + smooth(200, 330, e) * (32 + Math.sin(x * .03) * 9 + Math.cos(z * .026) * 8)) * smooth(-70, 0, u); const cx = clamp(u, -96, -34) - u, cz = z + 116; return lerp(h, 11, 1 - smooth(14, 38, Math.hypot(cx, cz))); };
+const SHM = new Float32Array(107 * 107).fill(NaN), SHG = (i, j) => { const k = j * 107 + i, v = SHM[k]; return v === v ? v : SHM[k] = SEA_A(SX - 212 + i * 4, -212 + j * 4); };
+const SEA_H = (x, z) => { const p = (x - SX + 212) / 4, q = (z + 212) / 4; if (p < 0 || q < 0 || p >= 106 || q >= 106) return SEA_A(x, z); const i = p | 0, j = q | 0, f = p - i, g = q - j, a = SHG(i, j), b = SHG(i + 1, j), c = SHG(i, j + 1), d = SHG(i + 1, j + 1); return f + g < 1 ? a + (b - a) * f + (c - a) * g : d + (c - d) * (1 - f) + (b - d) * (1 - g); };
+const onPier = (u, z) => u > -152 && u < -44 && (Math.abs(z) < 5 || u < -140 && Math.abs(z) < 16) || u > -57 && u < -44 && z > -54 && z < 62; // причал и стенка: под ногами бетон, а не вода
+const SEA_W = (x, z) => onPier(x - SX, z) ? 99 : (SEA_H(x, z) - SEL) * 3;
+const waterD = (x, z) => x < -5000 ? SEA_W(x, z) : x < -3000 ? DAM_W(x, z) : x < -900 ? 99 : Math.min(Math.abs(z - riverZ(x)) - 15, Math.hypot(x - LAKE.x, z - LAKE.z) - LAKE.r); // < 0 — вода
 // места: r — радиус, z — сколько сиплых, t — уровень добычи, ic — значок на карте
 const PLACES = [
   { id: 'zar', n: 'Заречье', x: -70, z: 335, r: 75, z0: 7, t: 1, ic: 'house', d: 'Деревня: еда, вода, инструменты' },
@@ -39,10 +46,10 @@ const ROADS = [
   { w: 4, k: 'd', p: [[-25, -90], [85, -75], [168, -62]] }
 ];
 for (const r of ROADS) { const c = new THREE.CatmullRomCurve3(r.p.map(q => V3(q[0], 0, q[1])), false, 'centripetal'); r.pts = c.getSpacedPoints(Math.ceil(c.getLength() / 4)).map(q => [q.x, q.z]); }
-const roadD = (x, z) => { if (x < -3000) return Math.abs(x - DX + 30) < 4 ? 0 : 30; if (x < -900) return Math.abs(x + 2000) < 8 || Math.abs(z - 60) < 6 || Math.abs(z + 55) < 6 ? 0 : 30; let b = 1e9; for (const r of ROADS) for (const q of r.pts) { const d = (q[0] - x) ** 2 + (q[1] - z) ** 2; if (d < b) b = d; } return Math.sqrt(b); };
+const roadD = (x, z) => { if (x < -5000) return Math.abs(z) < 5 ? 0 : 30; if (x < -3000) return Math.abs(x - DX + 30) < 4 ? 0 : 30; if (x < -900) return Math.abs(x + 2000) < 8 || Math.abs(z - 60) < 6 || Math.abs(z + 55) < 6 ? 0 : 30; let b = 1e9; for (const r of ROADS) for (const q of r.pts) { const d = (q[0] - x) ** 2 + (q[1] - z) ** 2; if (d < b) b = d; } return Math.sqrt(b); };
 const placeAt = (x, z, m = 0) => PLACES.find(p => Math.hypot(p.x - x, p.z - z) < p.r + m);
 const baseH = (x, z) => { const e = Math.max(Math.abs(x), Math.abs(z)); let h = 4 + fbm(x / 190 + 9, z / 190 + 4, 4) * 26 - 6 + (fbm(x / 34, z / 34, 3) - .5) * 3 + smooth(-100, -500, z) * 14 + 52 * Math.exp(-((x + 350) ** 2 + (z + 430) ** 2) / 9000) + smooth(560, 700, e + (fbm(x / 60, z / 60, 2) - .5) * 60) * 85; return Math.max(3, h); };
-const hAt = (x, z) => { if (x < -3000) return DAM_H(x, z); if (x < -900) return CITY_H(x, z); const u = clamp((x + WS / 2) / GC, 0, GN - 1.001), v = clamp((z + WS / 2) / GC, 0, GN - 1.001), i = u | 0, j = v | 0, f = u - i, g = v - j, q = j * GN + i, a = HM[q], b = HM[q + 1], c = HM[q + GN], d = HM[q + GN + 1]; return f + g < 1 ? a + (b - a) * f + (c - a) * g : d + (c - d) * (1 - f) + (b - d) * (1 - g); };
+const hAt = (x, z) => { if (x < -5000) return SEA_H(x, z); if (x < -3000) return DAM_H(x, z); if (x < -900) return CITY_H(x, z); const u = clamp((x + WS / 2) / GC, 0, GN - 1.001), v = clamp((z + WS / 2) / GC, 0, GN - 1.001), i = u | 0, j = v | 0, f = u - i, g = v - j, q = j * GN + i, a = HM[q], b = HM[q + 1], c = HM[q + GN], d = HM[q + GN + 1]; return f + g < 1 ? a + (b - a) * f + (c - a) * g : d + (c - d) * (1 - f) + (b - d) * (1 - g); };
 const slopeAt = (x, z) => Math.hypot(hAt(x + 2, z) - hAt(x - 2, z), hAt(x, z + 2) - hAt(x, z - 2)) / 4;
 
 /* ---------- твёрдые предметы: повёрнутые коробки и стволы в сетке 12 м ---------- */
@@ -142,7 +149,9 @@ function makeWater() {
 /* ---------- трава: пучки повторяются вокруг камеры, высоту и густоту берут из текстур ---------- */
 const UNDS = '#undef DOUBLE_SIDED\n';
 // где в Светлом нет травы: дороги, площадь, дворы (u0, z0, u1, z1)
-const DAMRC = [[-35, -14, -25, 164], [-121, 52, 134, 62], [-54, 0, -6, 41], [-8, -8, 41, 3], [12, -62, 62, -13], [-60, 82, -37, 110], [-22, 82, -4, 110], [-72, 13, -54, 32], [-6, 16, 10, 33], [-85, 60, -64, 76], [-10, -76, 168, -60], [-36, -84, -14, -14], [123, 15, 133, 41], [120, 86, 137, 107], [40, -18, 64, 6]];
+const DAMRC = [[-35, -14, -25, 164], [-166, 52, 134, 62], [-54, 0, -6, 41], [-8, -8, 41, 3], [12, -62, 62, -13], [-60, 82, -37, 110], [-22, 82, -4, 110], [-72, 13, -54, 32], [-6, 16, 10, 33], [-85, 60, -64, 76], [-10, -76, 168, -60], [-36, -84, -14, -14], [123, 15, 133, 41], [120, 86, 137, 107], [40, -18, 64, 6]];
+// в порту травы нет на дороге, площадках и у домов
+const SEARC = [[-60, -56, 34, 64], [34, -9, 170, 9], [30, 30, 100, 62], [36, -96, 86, -50], [40, 9, 62, 32], [70, -34, 104, -9], [-106, -128, -60, -104]];
 const HGET = `uniform sampler2D ht,sp;vec4 HX(vec2 c){return texture2D(ht,(c+.5)/${GN}.);}
 // город: где там трава (0 — асфальт, плиты, дома)
 float dS(float a,float b,float x){return smoothstep(a,b,x);}
@@ -151,9 +160,12 @@ float DA(vec2 p){float u=p.x+4000.,z=p.y,e=max(abs(u),abs(z)),b=DB(u,z),h=4.+20.
 float DHF(vec2 p){vec2 u=(p+vec2(4212.,212.))/4.,i=floor(u),f=u-i,o=vec2(-4212.,-212.);float a=DA(i*4.+o),b=DA((i+vec2(1.,0.))*4.+o),c=DA((i+vec2(0.,1.))*4.+o),d=DA((i+1.)*4.+o);return f.x+f.y<1.?a+(b-a)*f.x+(c-a)*f.y:d+(c-d)*(1.-f.x)+(b-d)*(1.-f.y);}
 #define RC(x0,z0,x1,z1) s*=1.-step(x0,q.x)*step(q.x,x1)*step(z0,q.y)*step(q.y,z1);
 float DGR(vec2 p){vec2 q=vec2(p.x+4000.,p.y);float s=1.;${DAMRC.map(r => `RC(${r.map(v => v.toFixed(1)).join(',')})`).join('')}return s;}
-float CG(vec2 p){if(p.x<-3000.)return DGR(p);vec2 q=vec2(p.x+2000.,p.y),a=abs(q);float s=step(12.,a.x)*step(10.2,abs(q.y-60.))*step(10.2,abs(q.y+55.))*step(max(a.x,a.y),240.);
+float SA(vec2 p){float u=p.x+6000.,z=p.y,s=-50.+9.*sin(z/37.),q=dS(58.,72.,abs(z-4.)),lo=mix(dS(-56.,-51.,u),dS(s-16.,s+24.,u),q),h=mix(-3.2,4.,lo)+q*lo*.7*sin(u/9.)*sin(z/11.),e=max(u,abs(z));h+=(dS(168.,205.,e)*24.+dS(200.,330.,e)*(32.+sin(p.x*.03)*9.+cos(z*.026)*8.))*dS(-70.,0.,u);return mix(h,11.,1.-dS(14.,38.,length(vec2(clamp(u,-96.,-34.)-u,z+116.))));}
+float SHF(vec2 p){vec2 u=(p+vec2(6212.,212.))/4.,i=floor(u),f=u-i,o=vec2(-6212.,-212.);float a=SA(i*4.+o),b=SA((i+vec2(1.,0.))*4.+o),c=SA((i+vec2(0.,1.))*4.+o),d=SA((i+1.)*4.+o);return f.x+f.y<1.?a+(b-a)*f.x+(c-a)*f.y:d+(c-d)*(1.-f.x)+(b-d)*(1.-f.y);}
+float SGR(vec2 p){vec2 q=vec2(p.x+6000.,p.y);float s=smoothstep(3.2,4.1,SA(p));${SEARC.map(r => `RC(${r.map(v => v.toFixed(1)).join(',')})`).join('')}return s;}
+float CG(vec2 p){if(p.x<-5000.)return SGR(p);if(p.x<-3000.)return DGR(p);vec2 q=vec2(p.x+2000.,p.y),a=abs(q);float s=step(12.,a.x)*step(10.2,abs(q.y-60.))*step(10.2,abs(q.y+55.))*step(max(a.x,a.y),240.);
 RC(-65.,-23.,-10.,47.)RC(10.,-47.,63.,52.)RC(59.,-147.,123.,-63.)RC(-37.,86.,-23.,114.)RC(-38.,-110.,-24.,-82.)RC(23.,98.,37.,126.)RC(24.,73.,37.,87.)RC(117.,9.,133.,31.)return s;}
-vec4 CH(vec2 p){if(p.x<-3000.){float u=p.x+4000.,w=p.y>-62.?abs(u-90.-8.*sin(p.y/50.))-15.5:99.;if(p.y<-73.)w=(DA(p)-21.)*1.6;return vec4(DHF(p),0.,w,0.);}float e=max(abs(p.x+2000.),abs(p.y));return vec4(4.+smoothstep(168.,205.,e)*26.,0.,99.,0.);}
+vec4 CH(vec2 p){if(p.x<-5000.)return vec4(SHF(p),0.,(SA(p)-.35)*3.,0.);if(p.x<-3000.){float u=p.x+4000.,w=p.y>-62.?abs(u-90.-8.*sin(p.y/50.))-15.5:99.;if(p.y<-73.)w=(DA(p)-21.)*1.6;return vec4(DHF(p),0.,w,0.);}float e=max(abs(p.x+2000.),abs(p.y));return vec4(4.+smoothstep(168.,205.,e)*26.,0.,99.,0.);}
 float HY(vec2 p){if(p.x<-900.)return CH(p).x;vec2 u=(p+${WS / 2}.)/${GC}.,i=floor(u),f=u-i;float a=HX(i).x,b=HX(i+vec2(1.,0.)).x,c=HX(i+vec2(0.,1.)).x,d=HX(i+1.).x;return f.x+f.y<1.?a+(b-a)*f.x+(c-a)*f.y:d+(c-d)*(1.-f.x)+(b-d)*(1.-f.y);}\n`;
 function makeGrass() {
   const [N, L] = VID.grass(), R = seeded(5), g = new THREE.InstancedBufferGeometry(), P_ = [], Q = [], I_ = [], SD = [];
