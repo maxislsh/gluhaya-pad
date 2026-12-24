@@ -65,8 +65,13 @@ const VEST = {
 /* ---------- корпус: наклон, дыхание, кратность ---------- */
 const TAC = {
   l: 0, x: 0, y: 0, z: 0, tch: 0, br: 0,
+  /* E и действие, и наклон вправо: в прицеле или когда рядом нечего трогать, наклон сразу; иначе короткое нажатие действует, удержание наклоняет */
+  ln: 0, e0: 0, tap(h) {
+    const k = inp.keys.KeyE, free = !CAR.on && !P.swim && !P.climb && !P.act && !BASE.mode; if (h) { if (!k || !free) return !P.aiming || !free; this.e0 = 0; if (P.aiming || !USE.find()) this.ln = 1; else { this.ln = 0; this.e0 = performance.now(); } return false; }
+    if (!k) { const a = this.e0; this.e0 = 0; this.ln = 0; return a > 0; } if (this.e0 && performance.now() - this.e0 > 220) { this.e0 = 0; this.ln = 1; } return false;
+  },
   step(dt) {
-    const k = inp.keys, aim = P.aiming, ok = G.on && !UI.open && !P.running && !P.climb && !CAR.on && !P.swim && !P.act && !BASH.fin && !BASE.mode; if (aim) inp.hits.KeyE = false; if (!aim) this.tch = 0; let w = ok ? (k.KeyX || aim && k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0) || this.tch : 0;
+    const k = inp.keys, aim = P.aiming, ok = G.on && !UI.open && !P.running && !P.climb && !CAR.on && !P.swim && !P.act && !BASH.fin && !BASE.mode; if (!aim) this.tch = 0; if (UI.open) this.e0 = 0; let w = ok ? (k.KeyX || this.ln && k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0) || this.tch : 0;
     const c = Math.cos(P.yaw), s = Math.sin(P.yaw); if (w) { const d = rayWorld(V3(P.x, P.y + P.h, P.z), V3(c * w, 0, -s * w), .8).d; w *= clamp((d - .24) / .46, 0, 1); } P.lean = this.l = Math.abs(w - this.l) < .003 ? w : damp(this.l, w, 11, dt); this.x = c * this.l * .46; this.z = -s * this.l * .46; this.y = Math.abs(this.l) * .09;
     if (!UI.open) { if (hit('KeyB')) AMMO.next(); if (hit('KeyN')) AMMO.look(); if (hit('KeyZ')) this.mode(); }
     this.sway(dt, aim);
