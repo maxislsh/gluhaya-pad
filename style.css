@@ -85,3 +85,4 @@ body:has(.pan:not([hidden])) #hud>*:not(#toasts),body:has(.pan:not([hidden])) #b
 @media(max-width:560px){.bars{grid-template-columns:1fr}}
 @media(max-width:760px) and (orientation:portrait){#tLl,#tLr,#tZm{top:21%}}
 #timer.hot{color:#ff6a4a;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.55}}
+@media (orientation:portrait){#bossb{top:150px;width:72vw;font-size:17px}}
