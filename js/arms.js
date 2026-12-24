@@ -14,7 +14,7 @@ const ATT = {
   fits(id, g) { const s = IT[id].slot; return IT[id].k === 'att' && !!this.at[g] && !!this.at[g][s] && (!this.only[id] || this.only[id].includes(g)); },
   has: (it, id) => !!(it && it.at && it.at.includes(id)), wear: it => it.w ?? 80,
   // мерка прицела: высота линии прицеливания
-  sight(it) { const b = { pistol: .0585, shot: .052, rifle: .085, auto: .079 }[it.id] || 0; return this.has(it, 'dot') ? this.at[it.id].top[1] + .028 : b; },
+  sight(it) { const b = { pistol: .0585, shot: .052, rifle: .085, auto: .079 }[it.id] || IT[it.id].si || 0; return this.has(it, 'dot') ? this.at[it.id].top[1] + .028 : b; },
   put(g, a) { const s = IT[a.id].slot, o = (g.at || []).find(i => IT[i].slot === s); if (o) this.off(g, o); (g.at || (g.at = [])).push(a.id); P.take1(a); SND.play('click'); SKILL.add('craft', .5); if (P.hand === g) HANDS.set(g); },
   off(g, id) { g.at.splice(g.at.indexOf(id), 1); if (!g.at.length) delete g.at; const d = GST(g); if (g.a > d.mag) { give2(AMMO.of(g), g.a - d.mag); g.a = d.mag; } give2(id, 1); SND.play('click'); if (P.hand === g) HANDS.set(g); },
   clean(g) { P.doing('Чищу: ' + IT[g.id].n, 5, () => { P.take('gkit'); g.w = Math.min(100, this.wear(g) + 45); g.j = 0; SKILL.add('craft', 1.5); UI.toast(IT[g.id].n + ': состояние ' + Math.round(g.w) + '%.'); UI.hud(); }); UI.close(); },

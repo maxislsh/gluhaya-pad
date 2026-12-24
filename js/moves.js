@@ -47,7 +47,7 @@ const FACE = {
 const BASH = {
   t: 0, fin: null,
   go() {
-    if (P.act || UI.open || P.cd > 0 || P.climb || P.rel > 0 || P.swim || CAR.on || BASE.mode || this.fin) return; if (P.st < 10) return UI.toast('Нет сил на удар.', 'bad'); const w = P.hand && IT[P.hand.id], gun = w && w.k === 'gun', long = gun && P.hand.id !== 'pistol'; P.st -= 10; P.cd = .75; this.t = 1; this.gun = gun; SND.play('swing'); P.noise = Math.max(P.noise, 7);
+    if (P.act || UI.open || P.cd > 0 || P.climb || P.rel > 0 || P.swim || CAR.on || BASE.mode || this.fin) return; if (P.st < 10) return UI.toast('Нет сил на удар.', 'bad'); const w = P.hand && IT[P.hand.id], gun = w && w.k === 'gun', long = gun && !w.sh; P.st -= 10; P.cd = .75; this.t = 1; this.gun = gun; SND.play('swing'); P.noise = Math.max(P.noise, 7);
     setTimeout(() => { if (P.dead) return; const o = P.eye(), v = P.dir(), r = rayWorld(o, v, 2.2), e = ENEMY.ray(o, v, Math.min(1.95, r.d), .4); if (e) { const z = e.z, d = (gun ? long ? 26 : 17 : 7) * LIMB.weak() * SKILL.f('mel', .1); SKILL.add('mel', .6); z.hit(d, v, { head: e.head && gun, side: e.side }); if (z.st !== 'dead' && z.kind !== 1) { const big = z.K && z.K.push; z.stag = Math.max(z.stag || 0, big ? .3 : gun ? 1.25 : .9); if (!big) { z.vx = v.x * 3.4; z.vz = v.z * 3.4; z.charge = z.leap = 0; z.low || (z.kn = .8); } if (z.kind === 2) { z.cd = Math.max(z.cd || 0, 1.1); z.acc = .2; } } if (gun) FX.blood(o.clone().addScaledVector(v, e.d), v); SND.play('hitb'); HANDS.bump(1.4); } else if (r.o && r.d < 1.5) { SND.play('hitw'); HANDS.bump(1.4); if (r.o.door) hitDoor(r.o.door, long ? 1.4 : .5); } }, 170);
   },
   // кого можно добить: спящий врасплох со спины, сбитый с ног или еле живой
