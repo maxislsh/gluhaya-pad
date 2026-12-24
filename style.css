@@ -86,3 +86,6 @@ body:has(.pan:not([hidden])) #hud>*:not(#toasts),body:has(.pan:not([hidden])) #b
 @media(max-width:760px) and (orientation:portrait){#tLl,#tLr,#tZm{top:21%}}
 #timer.hot{color:#ff6a4a;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.55}}
 @media (orientation:portrait){#bossb{top:150px;width:72vw;font-size:17px}}
+#rng{position:absolute;right:max(18px,env(safe-area-inset-right));top:calc(120px + env(safe-area-inset-top));display:grid;gap:3px;justify-items:end;font:400 16px 'PT Sans Narrow',sans-serif;color:#d8d0bb;text-shadow:0 1px 3px #000}#rng[hidden]{display:none}#rng b{font-size:21px;color:#efe6cc}#rng .ok{color:#b8d39a}
+.shb{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.shb button{min-height:40px}
+@media (orientation:portrait){#rng{top:262px}}
