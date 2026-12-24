@@ -22,7 +22,7 @@ const GUIDE = {
   kit(all) { const [x, y, z] = this.tb; if (GI.L.some(o => o.it.id === 'axe' && Math.hypot(o.x - x, o.z - z) < 9)) return; const put = (id, n, dx, dz) => { const it = mkItem(id, n); GI.add(it, x + dx, y, z + dz, .4); }; put('axe', 1, -.25, .05); put('band', 1, .3, .18); if (all) { put('water', 1, .35, -.15); put('can', 1, .1, -.2); } GI.upd(); },
   begin() { G.ev.gd = 1; P.x = this.bus.x + 1.5; P.z = this.bus.z - 6; P.y = groundAt(P.x, P.z) + .02; P.yaw = Math.PI + .25; this.kit(1); }, // лицом к автобусу
   goal() {
-    const e = G.ev; if (!e.gd || e.gd > 3) return null; if (e.gd === 1) return ['Заберите вещи у автобуса', TOUCH ? 'Левый круг: идти. Правая половина экрана: смотреть. Кнопка с рукой: взять.' : 'W A S D: идти, мышь: смотреть, E: взять. Топор лежит на ящике.', this.bus];
+    const e = G.ev; if (!e.gd || e.gd > 3) return null; if (e.gd === 1) return ['Заберите вещи у автобуса', TOUCH ? 'Левый круг: идти. Правая половина экрана: смотреть. Кнопка с рукой: взять.' : 'W A S D: идти, мышь: смотреть, F: взять. Топор лежит на ящике.', this.bus];
     if (e.gd === 2) return ['Первый сиплый', 'Он один и стоит спиной. ' + (TOUCH ? 'Стрелка вниз' : 'C') + ': присесть. Подойдите сзади и бейте: такой удар вдвое сильнее.', this.z && this.z.st !== 'dead' ? this.z : { x: -56, z: 500, r: 5 }];
     return ['Обыщите тело', 'У сиплых бывают талоны, еда и бинты. Потом идите по дороге в деревню.', this.z || { x: -56, z: 500, r: 5 }];
   },
