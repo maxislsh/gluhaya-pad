@@ -4,7 +4,7 @@ const SKIN = {
   byN: null,
   // «Тушёнка: 5» и «Бинт × 3: +6» превращаются в карточки с картинкой и ценой
   item(t) { if (!this.byN) { this.byN = {}; for (const id in IT) this.byN[IT[id].n] ??= id; } const m = /^(.+?)(?: × (\d+))?: (\+?)(\d+)$/.exec(t); return m && this.byN[m[1]] ? { id: this.byN[m[1]], n: m[1], k: m[2], s: m[3], c: +m[4] } : null; },
-  side: ['Пауза', 'Настройки', 'Управление', 'Графика', 'Начать заново?', 'Выживший', 'Закончить попытку?', 'Подбираю графику'], nav: ['Пауза'],
+  side: ['Пауза', 'Настройки', 'Управление', 'Графика', 'Телефон', 'Начать заново?', 'Выживший', 'Закончить попытку?', 'Подбираю графику'], nav: ['Пауза'],
   menu(t) {
     const M = $('menu'), B = $('mb'), h = M.querySelector('h2'), all = [...B.children].filter(e => e.tagName === 'BUTTON'), L = all.map(b => [b, this.item(b.textContent)]).filter(q => q[1]), shop = L.length > 0;
     M.className = 'pan' + (this.side.includes(t) ? ' side' : '') + (this.nav.includes(t) ? ' nav' : '') + (/^(Вы погибли|Попытка окончена|Вы выбрались)/.test(t) ? ' end' : '') + (shop ? ' shp' : '') + (t === 'Управление' ? ' hlp' : ''); B.className = this.side.includes(t) ? '' : 'num';
