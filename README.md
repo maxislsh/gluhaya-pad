@@ -85,3 +85,17 @@
 - `GMAT` в `js/build.js`: земля Светлого, порта и перевала с текстурами и снегом
 - `js/nature.js`: живая природа: атлас веток (`leafAtlas`, 16 клеток), сборка деревьев (GROW), второй слой травы и папоротник (`makeGrass`), дальние горы (RIDGE), туман в низинах (MIST, рисуется в gfx.js).
 - `js/house.js`: дома вблизи: наличники, ставни, срубы, водостоки, поленницы, утварь. Своя случайность, места добычи и двери не меняются.
+
+## Обновление 15: графика
+
+- `js/photo.js`: поверхности, листва, трава и облака из фотографий (`PHOTO`). Данные: `data/photo.js` (компьютер, 1024), `data/photo-s.js` (телефон, 512). Не загрузились: игра идёт на прежних нарисованных текстурах.
+- `js/light.js`: небо с фотооблаками, отражения неба, яркость под темноту и снег (`LIT`). Сцена считается в half-float, кривая плёнки в последнем проходе `js/gfx.js` (`film`).
+- `js/cars.js`: гладкие кузова и колёса (`AUTO`), заменяет `carMesh` из places.js.
+- `tools/photo.py`: сборка `data/photo*.js` из пакетов npm.
+- В шейдерах MeshStandardMaterial нельзя называть переменные `r0 r1 v1 m1 r4 …`: в three.js r128 это макросы карты отражений.
+
+### Откуда фотографии
+
+- Поверхности и небо: [Poly Haven](https://polyhaven.com) и [ambientCG](https://ambientcg.com), CC0, через npm `aframe-enviropacks` и `com.mavrodiev.asset-library`.
+- Листья и кора: [ez-tree](https://github.com/dgreenheck/ez-tree), MIT, © Daniel Greenheck.
+- Сосна и трава: «Pine trees pack» и «Grass pack», автор LOLIPOP (Sketchfab, lolipop_1707), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Кадры вырезаны, перекрашены и собраны в атлас.
