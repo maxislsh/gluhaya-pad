@@ -51,7 +51,7 @@ const TEX = {
   get(n, srgb) { if (this.T[n]) return this.T[n]; const t = this.T[n] = new THREE.Texture(), i = new Image(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.encoding = THREE.sRGBEncoding; this.wait.push(new Promise(r => { i.onload = () => { if (n === 'leaf') { t.image = leafAtlas(i); t.isDataTexture = true; } else t.image = i; t.needsUpdate = true; r(); }; i.onerror = r; })); i.src = TEXD[n]; return t; }
 };
 const BUMP = `vec3 bmg(vec3 N,vec3 p,float hx,float hy){vec3 dx=dFdx(p),dy=dFdy(p);vec3 a=cross(dy,N),b=cross(N,dx);float d=dot(dx,a);vec3 q=abs(d)*N-sign(d)*(hx*a+hy*b);float l=dot(q,q);return l>1e-22?q*inversesqrt(l):N;}
-vec3 bmp(vec3 N,vec3 p,float h){return bmg(N,p,dFdx(h),dFdy(h));}
+vec3 bmp(vec3 N,vec3 p,float h){float a=length(dFdx(p))*.55,b=length(dFdy(p))*.55;return bmg(N,p,clamp(dFdx(h),-a,a),clamp(dFdy(h),-b,b));}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n`;
 // высота бревна, доски и дерева в точке: наклон считается по соседним точкам, а не по квадратам 2×2, иначе рябит
 const HGT = `float hgt(float k,vec2 u){if(k==1.){float f=fract(u.y/.17),b=floor(u.y/.17);return smoothstep(0.,.09,f)*smoothstep(1.,.95,f)*.012+(texture2D(tb,vec2(u.x*.6+b*.37,u.y*2.6)).b-.5)*.01;}
@@ -77,7 +77,7 @@ function initMat() {
         else if(k==8.){A=1.+n*.9;KH=n*.003;KR=1.;}
         else if(k==9.){float fr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.5);c=c*(1.+n2*1.5)+vec3(.2,.235,.25)*fr*.6;c=mix(c,vec3(.17,.15,.12),smoothstep(.0,.16,n2+n*.4)*.35);KR=.1;KH=0.;}
         else if(k==10.){float w=abs(fract(u.x/.36)-.5),q=length(vec2(fract(u.x/.18)-.5,fract(u.y/.22+floor(u.x/.18)*.5)-.5));float m=smoothstep(.235,.25,w)*.16+smoothstep(.2,.16,q)*.2;A=(1.+n*.5)*(1.+n2*1.6)*(1.08-m);float cr=smoothstep(.1,.17,texture2D(tp,u*.16+.5).b-.5+n2*.8);c=mix(c,vec3(.27,.22,.17),cr*.7);KH=0.;}
-        else {A=(1.+n*1.2)*(1.+n2*2.);float cr=smoothstep(.09,.16,texture2D(tp,u*.21+.5).b-.5+n2*.7);c=mix(c,vec3(.3,.24,.19),cr*.75);KH-=cr*.012;}
+        else {A=(1.+n*1.2)*(1.+n2*2.);float cr=smoothstep(.09,.16,texture2D(tp,u*.21+.5).b-.5+n2*.7);c=mix(c,vec3(.3,.24,.19),cr*.75);KH-=cr*.0025;}
         ${sm ? '' : 'if(snow>0.&&k!=8.&&k!=9.){float ny=dot(normalize(vNormal),normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),m=smoothstep(.5,.62,ny)*(1.-smoothstep(.975,.99,ny))*smoothstep(.15,.5,snow*1.3-.2+n2*1.2);c=mix(c,vec3(.52,.57,.65),m);A=mix(A,1.+n*.4,m);KH*=1.-m*.6;KG*=1.-m*.6;KR=mix(KR,.85,m);}'}if(snow<0.){KH*=.22;KG*=.22;}diffuseColor.rgb=c*clamp(A,.15,1.9); }`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(KR,KR*.72,wet);')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{float fd=smoothstep(45.,8.,length(vViewPosition));if(fd>0.){if(KF>.5)normal=bmg(normal,-vViewPosition,KG.x*fd${sm ? '*.12' : ''},KG.y*fd${sm ? '*.12' : ''});else normal=bmp(normal,-vViewPosition,KH*fd${sm ? '*.12' : ''});}}`);

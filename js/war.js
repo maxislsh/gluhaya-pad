@@ -105,5 +105,5 @@ const WAR = {
   Man.prototype.fell = function () { return this.wu ? this.die(1, 0) : fell.call(this); };
   Man.prototype.die = function (f, r, mine) { if (!this.wu) return die.call(this, f, r, mine); if (this.st === 'dead') return; const n = G.raids || 0; this.side = 'raid'; WAR.died(this, mine); die.call(this, f, r, mine); if (!mine || WAR.B) G.raids = n; };
   FACT.k = f => k.call(FACT, f) * (f === 'trd' && G.wr && G.wr.d ? clamp(1.08 - WAR.cnt('trd') * .04, .8, 1.08) : 1); SEA.mul = p => sm.call(SEA, p) * (G.wr && G.wr.own[p.id] ? .25 : 1);
-  FACT.talk = function (id, p, b) { if (/^f[mtr]0$/.test(id)) b('Война за долину', () => WAR.menu(this.of(id), id)); return tk.call(this, id, p, b); }; FACT.use = function (c) { us.call(this, c); WAR.use(c); };
+  FACT.talk = function (id, p, b) { if (!/^f[mtr]0$/.test(id)) return tk.call(this, id, p, b); let n = 0; return tk.call(this, id, t => { p(t); if (!n++) b('Война за долину', () => WAR.menu(this.of(id), id)); }, b); }; FACT.use = function (c) { us.call(this, c); WAR.use(c); };
 }
