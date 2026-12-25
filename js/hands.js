@@ -79,7 +79,7 @@ const HANDS = {
       else if (Gp.two) { g.position.x += -sw * .16 - .02; g.position.y += (sw < 0 ? -sw * .32 : sw * .12); g.position.z += sw < 0 ? 0 : -sw * .16; g.rotation.set(.95 + S.r.x - sw * 1.25 - rn * .2 - P.sw * .6, .22 + S.r.y + sw * .45, -.12 + S.r.z + sw * .3); }
       else if (w && w.k === 'thr') { g.position.y += sw < 0 ? -sw * .5 : sw * .12; g.position.z += sw < 0 ? -sw * .5 : -sw * .3; g.rotation.set(S.r.x - sw * .9 - P.sw * .6, S.r.y, S.r.z); if (WEAP.th <= 0 && this.swing > .02) this.item.visible = false; else this.item.visible = true; }
       else { g.position.x += -sw * .15; g.position.y += sw * .06; g.position.z += -sw * .2; g.rotation.set(.35 + S.r.x - sw * .45 - rn * .3 - P.sw * .6, .2 + S.r.y + sw * .5, .1 + S.r.z - sw * .5); }
-      BASH.hands(g); if (P.climb) { g.position.y -= .3; g.rotation.x -= .5; } g.updateMatrix();
+      BASH.hands(g); ARMS.pose(g, dt); if (P.climb) { g.position.y -= .3; g.rotation.x -= .5; } g.updateMatrix();
     }
     for (const a of [this.R, this.L]) this.arm(a, dt, { w, gun, melee, sw, rn, v, am, near, ac, rq, rl, b, T, F, Gp }); BODY.step(dt);
   },
@@ -107,7 +107,7 @@ const HANDS = {
     /* рука на предмете */
     if (gr) {
       let k = P.climb ? (s < 0 || !gun_(this.id) ? 0 : 1) : 1; const M = this.g, gp = V3(...gr.p).applyMatrix4(M.matrix), gq = this.quat(V3(...gr.U).applyQuaternion(M.quaternion), V3(...gr.E), new THREE.Quaternion(), IT[this.id].sh ? 1 : 0); cl = gr; ck = 22;
-      if (s < 0) { k = P.climb ? 0 : 1 - Math.max(ac, rc); if (rl > .01 && P.rel > 0) { const mg = V3(...{ pistol: [0, -.12, 0], shot: [0, .05, .02], rifle: [.03, .06, .02], auto: [0, -.14, -.09] }[this.id] || IT[this.id].mg || [0, 0, 0]).applyMatrix4(M.matrix), dw = V3(-.16, -.52, -.24), x = rq, A = x < .18 ? [gp, mg, smooth(0, .18, x)] : x < .4 ? [mg, dw, smooth(.18, .4, x)] : x < .66 ? [dw, mg, smooth(.4, .66, x)] : x < .8 ? [mg, mg, 0] : [mg, gp, smooth(.8, 1, x)]; gp.copy(A[0]).lerp(A[1], A[2]); if (x > .66 && x < .8) gp.y += Math.sin((x - .66) / .14 * Math.PI) * .025; if (x > .1 && x < .9) { cl = { c: [.1, .6, .4], t: [.3, .2] }; gq.slerp(this.quat(V3(.5, .3, -.8), V3(-.5, -.75, .4), new THREE.Quaternion()), .7); } } }
+      if (s < 0) { k = P.climb ? 0 : 1 - Math.max(ac, rc); if (ARMS.hk > .01) { gp.lerp(V3(...IT[this.id].mg || { pistol: [0, -.12, 0], shot: [0, .05, .02], rifle: [.03, .06, .02], auto: [0, -.14, -.09] }[this.id]).applyMatrix4(M.matrix), ARMS.hk); } if (rl > .01 && P.rel > 0) { const mg = V3(...{ pistol: [0, -.12, 0], shot: [0, .05, .02], rifle: [.03, .06, .02], auto: [0, -.14, -.09] }[this.id] || IT[this.id].mg || [0, 0, 0]).applyMatrix4(M.matrix), dw = V3(-.16, -.52, -.24), x = rq, A = x < .18 ? [gp, mg, smooth(0, .18, x)] : x < .4 ? [mg, dw, smooth(.18, .4, x)] : x < .66 ? [dw, mg, smooth(.4, .66, x)] : x < .8 ? [mg, mg, 0] : [mg, gp, smooth(.8, 1, x)]; gp.copy(A[0]).lerp(A[1], A[2]); if (x > .66 && x < .8) gp.y += Math.sin((x - .66) / .14 * Math.PI) * .025; if (x > .1 && x < .9) { cl = { c: [.1, .6, .4], t: [.3, .2] }; gq.slerp(this.quat(V3(.5, .3, -.8), V3(-.5, -.75, .4), new THREE.Quaternion()), .7); } } }
       a.k = damp(a.k ?? 1, k, 14, dt); if (k > .98 && a.k > .97) a.k = 1; pos.lerp(gp, a.k); Q.slerp(gq, a.k); if (a.k < .5) cl = cu; if (a.k > .5) { a.p.copy(pos); a.q0.copy(Q); a.f *= .2; }
     }
     this.solve(a, pos, Q); this.curl(a, cl, dt, ck); if (this.food && this.food.arm === a) this.food.m.visible = !!P.act && ac > .4;

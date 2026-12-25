@@ -1,5 +1,5 @@
 'use strict';
-window.VER = 'pad-50';
+window.VER = 'pad-51';
 /* Запуск, сохранение, главный цикл */
 const G = {
   on: false, time: 0, won: false,
@@ -22,7 +22,7 @@ function step(dt) {
   G.gi = (G.gi || 0) - dt; if (G.gi < 0) { G.gi = .4; GI.upd(); } G.sv = (G.sv || 60) - dt; if (G.sv < 0) { G.sv = 60; GI.seed(); if (!P.dead && !G.won) SAVE.now(); }
   if (!UI.open && !P.dead) { if (hit('KeyF')) { const u = USE.find(); if (u) { HANDS.reach = 1; u.f(); } } if (hit('Tab') || hit('KeyI')) UI.inv(true); if (hit('KeyM')) UI.map(); if (hit('KeyT')) RADIO.tog(); if (hit('KeyG')) QUEST.next(); if (hit('KeyL') && !CAR.on) P.light(); if (hit('KeyP') || hit('Escape')) UI.pause(); for (let i = 0; i < 6; i++) if (hit('Digit' + (i + 1)) && !(CAR.on && P.hot[i] && ['gun', 'melee', 'thr'].includes(IT[P.hot[i].id].k))) P.key(i); } else if (hit('Escape') || hit('Tab') && UI.open === 'inv' || hit('KeyI') && UI.open === 'inv' || hit('KeyM') && UI.open === 'mapv' || hit('KeyF') && UI.open === 'note') UI.close();
 }
-function view(dt) { P.cam(dt); NEAR.upd(dt); LODS.upd(dt); HANDS.step(dt); TREES.upd(); SEASON.pre(); updSky(dt); SEASON.sky(); DEEP.sky(); OCEAN.sky(); SND.upd(dt); if (G.on) UI.tick(); inp.sx = 0; }
+function view(dt) { P.cam(dt); NEAR.upd(dt); LODS.upd(dt); HANDS.step(dt); TREES.upd(); SEASON.pre(); updSky(dt); SEASON.sky(); DEEP.sky(); OCEAN.sky(); ARMS.view(dt); SND.upd(dt); if (G.on) UI.tick(); inp.sx = 0; }
 // тени пересчитываются через кадр, на «Ультра» каждый кадр
 function draw() { const s = TOUCH || OPT.q < 3; R3.shadowMap.autoUpdate = !s; if (s) R3.shadowMap.needsUpdate = !(draw.n = !draw.n); GFX.render(); }
 // заставка: камера медленно плывёт над деревней

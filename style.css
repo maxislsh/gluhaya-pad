@@ -152,3 +152,11 @@ body:has(.pan:not([hidden])) #hud>*:not(#toasts),body:has(.pan:not([hidden])) #h
 #film button{pointer-events:auto;min-height:44px;padding:0 22px;background:none;border:1px solid rgba(240,232,210,.4);border-radius:6px;color:#f0e8d2;font:inherit;font-size:15px;cursor:pointer}
 #film button:hover{background:rgba(240,232,210,.12)}
 body.film #big,body.film #toasts,body.film #say{display:none}
+
+/* осмотр оружия, раскраска, ночной прицел */
+#insp{position:absolute;left:28px;bottom:120px;max-width:300px;padding:12px 14px;background:#12100ccc;border-left:3px solid var(--A,#c8602a);color:#d8d0bb;opacity:0;transform:translateX(-14px);transition:opacity .25s,transform .25s;pointer-events:none}#insp.on{opacity:1;transform:none}#insp h3{margin:0 0 6px;font:700 21px var(--T)}#insp u{display:block;height:4px;background:#fff2;margin-bottom:7px}#insp u i{display:block;height:100%;background:#a9b98a}#insp u i.low{background:#c8402c}#insp p{margin:0;font-size:15px;line-height:1.4}
+canvas.nv{filter:grayscale(1) contrast(1.1) sepia(1) hue-rotate(75deg) saturate(3.2) brightness(1.05)}
+.pnt .prs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pnt .prs button{display:flex;align-items:center;gap:7px;margin:0;width:auto;padding:6px 10px;min-height:40px;font-size:15px}.pnt .prs i{width:24px;height:24px;border-radius:50%;flex:none;border:1px solid #fff4}.pnt .prs small{opacity:.7}.pnt .sw{flex-wrap:wrap}.pnt .sw button{width:34px;height:34px;min-height:0;padding:0;margin:0;border:2px solid #0006;border-radius:4px}.pnt .sw button.on{border-color:#fff;outline:2px solid #000}
+.it b.pc{position:absolute;right:6px;top:6px;width:13px;height:13px;border-radius:50%;border:1px solid #000a}
+#cross.lz{opacity:0}
+body.touch #insp{top:84px;bottom:auto;left:20px}
