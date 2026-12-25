@@ -16,7 +16,7 @@ const PHOTO = {
     } catch (e) { console.warn('чёткие фотографии не загрузились', e); }
   },
   img: b => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/webp;base64,' + b; }),
-  arr(d, S, n, srgb) { const t = new THREE.DataTexture2DArray(d, S, S, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = VID.soft() ? 1 : srgb ? OPT.hi ? 8 : 2 : OPT.hi ? 4 : 1; t.needsUpdate = true; return t; },
+  arr(d, S, n, srgb) { const t = new THREE.DataTexture2DArray(d, S, S, n); t.onUpdate = () => { t.image.data = null; }; t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = VID.soft() ? 1 : srgb ? OPT.hi ? 8 : 2 : OPT.hi ? 4 : 1; t.needsUpdate = true; return t; },
   async unpack(D) {
     const S = D.s, n = D.n.length, img = this.img; D.n.forEach((k, i) => this.L[k] = i); this.m = D.m;
     const c = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d', { willReadFrequently: true });
