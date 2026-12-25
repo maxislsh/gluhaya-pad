@@ -195,7 +195,7 @@ function wild(M) {
 }
 function makePlaces() { // сетки по месту, чтобы дальние посёлки не рисовались зря
   const Ms = PLACES.map(() => new Mesher()), O = new Mesher(); for (const b of BLD) { const i = PLACES.indexOf(PLACES.reduce((p, q) => Math.hypot(q.x - b.x, q.z - b.z) < Math.hypot(p.x - b.x, p.z - b.z) ? q : p)); const s0 = SG.size; if (b.t === 'tent' || b.t === 'green') b.lift = .04; const H = new House(Ms[i], b); if (b.nosign) { const s = sign; window._ns = 1; } BT[b.t].make(H); window._ns = 0; void s0; }
-  props(O); hamlet(O); wild(O); for (const M of [...Ms, O]) { if (!M.I.length) continue; const m = new THREE.Mesh(M.geo(), MAT); m.castShadow = m.receiveShadow = true; scene.add(m); }
+  props(O); hamlet(O); wild(O); for (const M of [...Ms, O]) if (M.I.length) chunks(M, M === O ? 90 : 64, MAT);
   const g = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x1c2624, roughness: .12, metalness: .1, transparent: true, opacity: .42 }), GLASS.L.length); GLASS.L.forEach(([x, y, z, m, s], i) => { const q = new THREE.Matrix4().makeTranslation(x, y, z).multiply(m).multiply(new THREE.Matrix4().makeScale(...s)); g.setMatrixAt(i, q); }); g.frustumCulled = false; g.renderOrder = 1; scene.add(g);
 }
 { const s = sign; sign = function (...a) { if (!window._ns) s(...a); }; }

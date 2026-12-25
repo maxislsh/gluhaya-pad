@@ -32,6 +32,12 @@ class Mesher {
   ell(x, y, z, rx, ry, rz, c, k = 8, m) { const g = new THREE.SphereGeometry(1, 12, 8), p = g.attributes.position, s = this.P.length / 3, v = V3(), n = V3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); n.set(v.x / rx, v.y / ry, v.z / rz).normalize(); v.set(v.x * rx, v.y * ry, v.z * rz); if (m) { v.applyMatrix4(m); n.transformDirection(m); } this.vert(v.x + x, v.y + y, v.z + z, n.x, n.y, n.z, c, v.x, v.y, k); } for (let i = 0; i < g.index.count; i++) this.I.push(s + g.index.getX(i)); return this; }
   geo() { const g = new THREE.BufferGeometry(), A = (n, a) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, 3)); A('position', this.P); A('normal', this.N); A('color', this.C); A('ku', this.U); g.setIndex(this.I); g.computeBoundingSphere(); return g; }
 }
+// большая сетка делится на квадраты, чтобы видеокарта рисовала только то, что в кадре
+function chunks(M, size, mat, f) {
+  const B = new Map(), P_ = M.P, I = M.I, out = []; for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, x = Math.floor(P_[a] / size), z = Math.floor(P_[a + 2] / size), k = x * 4096 + z; let c = B.get(k); if (!c) B.set(k, c = []); c.push(I[i], I[i + 1], I[i + 2]); }
+  for (const L of B.values()) { const map = new Map(), id = []; for (const i of L) { let n = map.get(i); if (n === undefined) map.set(i, n = map.size); id.push(n); } const n = map.size, g = new THREE.BufferGeometry(), S = [['position', M.P], ['normal', M.N], ['color', M.C], ['ku', M.U]].map(([k, A]) => [k, A, new Float32Array(n * 3)]); for (const [o, j] of map) for (const [, A, T] of S) { T[j * 3] = A[o * 3]; T[j * 3 + 1] = A[o * 3 + 1]; T[j * 3 + 2] = A[o * 3 + 2]; } for (const [k, , T] of S) g.setAttribute(k, new THREE.BufferAttribute(T, 3)); g.setIndex(id); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; f && f(m); scene.add(m); out.push(m); }
+  return out;
+}
 Mesher.F = [[[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]];
 
 // ветки с отдельными листьями рисуются поверх старой розетки: две ветки, основание слева
