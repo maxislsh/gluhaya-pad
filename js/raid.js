@@ -54,7 +54,7 @@ const RT = {
   sos: { n: 'Санаторий «Сосны»', d: 'Палаты и процедурные. Очень темно', long: 'Богатые люди прятались здесь до последнего. Часы, иконы, лекарства. Темно, сиплых тьма, и по этажу ходит здоровяк.', tm: 600, t: 3, need: 2, cor: 'sanH', ch: 3, hall: 'sanH', hh: 5, pack: [['ward', 'sanR'], ['proc', 'sanM'], ['ward', 'sanR'], ['dine', 'sanH'], ['wash', 'sanM'], ['office', 'sanH'], ['med', 'sanM']], open: .15, foes: 21, men: [2, 3], hv: .4, hem: .2, val: 1 }
 };
 const RAID = {
-  X0: 1e9, sq: [], get on() { return P.x > this.X0; }, get c() { return G.raid && G.raid.cur; },
+  X0: 1e9, sq: [], get on() { return P.x > this.X0 && P.x < this.X0 + 200; }, get c() { return G.raid && G.raid.cur; },
   fresh: () => ({ n: 0, ok: 0, best: 0, cur: null, ins: null, did: {} }),
   init() { const l = this.l = { id: 'raid', n: 'Рейд', d: '', small: 1, out: 'cel', x: 0, z: 0, a: 0, at: [0, 0, 0], t: 2, rooms: [], doors: [], lamps: [], foes: [], tube: [], D: [], E: [1e7, 0, 1e7], O: [0, 0], make() { } }; LEVELS.push(l); l.X = 2000 + (LEVELS.length - 1) * 200; l.Z = 2000; this.X0 = l.X - 50; const resp = G.respawn; G.respawn = function (s) { const r = RAID.c; if (r) { G.raid.cur = null; for (const e of ENEMY.L) e.kill(); ENEMY.L = []; } resp.call(this, s); if (r) { RAID.wreck(); DEEP.cur = null; SAVE.now(); } }; this.post(); },
   /* ----- план ----- */
@@ -143,7 +143,7 @@ const RAID = {
 /* ---------- подключение ---------- */
 {
   const fill = DEEP.fill, dead = DEEP.dead, use = DEEP.use, sky_ = DEEP.sky, die = P.die, map = UI.map, goal = QUEST.goal, goals = QUEST.goals, md = Man.prototype.die, place = CAMP.place, fire = CAMP.fire, body = BOX.body;
-  DEEP.fill = function (l) { return l === RAID.l ? RAID.fill() : fill.call(this, l); }; DEEP.dead = function (e) { if (e.x > RAID.X0) { if (e.ri && RAID.c) RAID.c.k.push(e.ri); return; } dead.call(this, e); }; DEEP.use = function (c) { if (RAID.on) return RAID.use(c); if (RAID.bd) c(RAID.bd[0], RAID.bd[2], RAID.bd[1], 2.8, 'Карта рейдов', () => RAID.menu(), -.3); use.call(this, c); };
+  DEEP.fill = function (l) { return l === RAID.l ? RAID.fill() : fill.call(this, l); }; DEEP.dead = function (e) { if (e.x > RAID.X0 && e.x < RAID.X0 + 200) { if (e.ri && RAID.c) RAID.c.k.push(e.ri); return; } dead.call(this, e); }; DEEP.use = function (c) { if (RAID.on) return RAID.use(c); if (RAID.bd) c(RAID.bd[0], RAID.bd[2], RAID.bd[1], 2.8, 'Карта рейдов', () => RAID.menu(), -.3); use.call(this, c); };
   DEEP.sky = function () { sky_.call(this); if (RAID.on) { hemi.intensity = RAID.l.hem || .12; scene.fog.far = 58; } };
   Man.prototype.die = function (...a) { md.apply(this, a); if (this.rd && RAID.c) RAID.c.k.push(this.ri); }; BOX.body = function (e) { body.call(BOX, e); if (e.rd) { const p = (id, n) => { const it = mkItem(id, n); it.q = 1; e.inv.push(it); }; if (e.ld) { p('rkey', 1); p('jet', 1); } p(roll(pick(['mil', 'gun', 'med', 'shop']), 3)); if (chance(.35)) p(roll('val', 3), undefined); } };
   P.die = function (why) { const r = RAID.on && RAID.c, b = G.body, L = r ? [...this.inv, ...Object.values(this.eq).filter(Boolean)] : 0; die.call(this, why); if (r) RAID.lost(L, b); };
