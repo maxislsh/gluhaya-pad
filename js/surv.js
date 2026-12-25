@@ -8,7 +8,7 @@ const HARD = {
   best: () => store.get('best', []), top() { const b = this.best()[0]; return b ? b.h : 0; },
   // мороз крепчает с каждым днём, а каждую третью ночь приходит лютый
   deep: () => clamp((W.day - 1 + W.t / 24 - 1) / 12, 0, 1), wave() { const n = W.t < 9 ? W.day - 1 : W.day; if (n < 3 || n % 3) return 0; return W.t >= 12 ? smooth(18, 20.5, W.t) : 1 - smooth(6.5, 9, W.t); },
-  cold() { return this.on ? (W.snow || 0) * (3 + this.deep() * 11) + this.wave() * 9 : 0; }, temp() { return Math.round(7 - W.snow * 11 - this.deep() * 14 * W.snow - W.night * 6 - this.wave() * 12); },
+  cold() { return this.on ? (W.snow || 0) * (3 + this.deep() * 11) + this.wave() * 9 : 0; }, temp() { return Math.round(7 + YEAR.warm() * 16 - W.snow * 11 - this.deep() * 14 * W.snow - W.night * 6 - this.wave() * 12); },
   clk() { return this.on && !DEEP.on ? `, ${this.temp() < 0 ? '−' : ''}${Math.abs(this.temp())}°` : ''; },
   /* ----- таблица ----- */
   add(why, ok) { const r = { h: +this.hours().toFixed(1), k: G.kills, w: why, ok: ok ? 1 : 0, t: Date.now() }, L = this.best(); L.push(r); L.sort((a, b) => b.h - a.h); store.set('best', L.slice(0, 10)); store.del('one'); this.over = 1; this.last = r; return L.indexOf(r); },

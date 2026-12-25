@@ -40,7 +40,7 @@ const SNOWT = {
 /* ---------- лёд ---------- */
 const ICE = {
   k: 0, H: [], L: [],
-  want() { const d = W.day - 1 + W.t / 24; if (HARD.on) return smooth(1.75, 2.7, d); const x = d % 9; return smooth(2.35, 3.3, x) * (1 - smooth(6.5, 7.1, x)); },
+  want() { const d = W.day - 1 + W.t / 24; if (HARD.on) return smooth(1.75, 2.7, d); const x = YEAR.x(); return smooth(2.35, 3.3, x) * (1 - smooth(6.5, 7.1, x)); },
   init() {
     const g = W.wmesh.geometry, q = new THREE.BufferGeometry(), n = g.attributes.position.count, N = new Float32Array(n * 3); for (let i = 0; i < n; i++) N[i * 3 + 1] = 1; q.setAttribute('position', g.attributes.position); q.setAttribute('normal', new THREE.BufferAttribute(N, 3)); q.setIndex(g.index); q.computeBoundingSphere();
     const m = this.mt = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .2, metalness: 0, transparent: true }), u = this.u = { ik: { value: 0 }, tn: { value: TEX.get('rock') } }; m.onBeforeCompile = s => {
@@ -122,7 +122,7 @@ const COLD = {
   };
   const sp = LIMB.sp; LIMB.sp = function () { return sp.call(this) * (COLD.sk() ? 1.45 : 1); }; const sl = LIMB.slow; LIMB.slow = function () { return sl.call(this) * (1 + .4 * COLD.f) * (P.eq.hands && IT[P.eq.hands.id].qr || 1); };
   const sh = WEAP.shoot; WEAP.shoot = function (d) { return sh.call(this, COLD.f > .3 ? Object.assign({}, d, { sp: d.sp * (1 + COLD.f * .8) + COLD.f * .003 }) : d); };
-  const cl = HARD.clk; HARD.clk = function () { if (this.on || DEEP.on || W.snow < .15) return cl.call(this); const t = Math.round(this.temp() - (BLIZ.k || 0) * 8); return `, ${t < 0 ? '−' : ''}${Math.abs(t)}°`; };
+  const cl = HARD.clk; HARD.clk = function () { if (this.on || DEEP.on || W.snow < .15 && YEAR.warm() < .1) return cl.call(this); const t = Math.round(this.temp() - (BLIZ.k || 0) * 8); return `, ${t < 0 ? '−' : ''}${Math.abs(t)}°`; };
   const lk = BODY.look; BODY.look = function () { const o = lk.call(this), h = P.eq && P.eq.hands; if (h) { o.skin = IT[h.id].c; o.gl = h.id; } return o; };
   // рыбалка из лунки
   const spt = FISH.spot; FISH.spot = function () { if (ICEK && ICE.zone() && !P.swim) { const h = ICE.near(3); return h ? { x: h.x, z: h.z, d: Math.max(1.9, Math.hypot(h.x - P.x, h.z - P.z)) } : null; } return spt.call(this); };

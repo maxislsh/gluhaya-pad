@@ -33,7 +33,8 @@ const RHM = new Float32Array(107 * 107).fill(NaN), RHG = (i, j) => { const k = j
 const RUB_H = (x, z) => { const p = (x - RX + 212) / 4, q = (z + 212) / 4; if (p < 0 || q < 0 || p >= 106 || q >= 106) return RUB_A(x, z); const i = p | 0, j = q | 0, f = p - i, g = q - j, a = RHG(i, j), b = RHG(i + 1, j), c = RHG(i, j + 1), d = RHG(i + 1, j + 1); return f + g < 1 ? a + (b - a) * f + (c - a) * g : d + (c - d) * (1 - f) + (b - d) * (1 - g); };
 const RUBRC = [[-6, -92, 6, 165], [-32, -70, 34, 52], [-54, 44, -36, 58], [32, 34, 57, 58], [-30, -130, 30, -88], [5, -90, 115, -80]]; // где травы нет
 // лёд: ICEK — держит ли река, ICEY — его высота; WD0 — вода без учёта льда
-let ICEK = 0; const ICEY = .37, waterD = (x, z) => ICEK && x > -900 && x < 700 ? 99 : WD0(x, z);
+let ICEK = 0, FLD = 0; const ICEY = .37, RIV = (x = 0) => .35 + (x > -900 && x < 700 ? FLD : 0); // FLD — на сколько весной поднялась река
+const waterD = (x, z) => { if (x < -900 || x > 700) return WD0(x, z); if (ICEK) return 99; const d = WD0(x, z); if (FLD < .04 || d > 60) return d; const h = hAt(x, z) - .35 - FLD; return h < 0 ? Math.min(d, h * 4) : d; };
 const WD0 = (x, z) => x < -7500 ? 999 : x < -5000 ? SEA_W(x, z) : x < -3000 ? DAM_W(x, z) : x < -900 ? 99 : Math.min(Math.abs(z - riverZ(x)) - 15, Math.hypot(x - LAKE.x, z - LAKE.z) - LAKE.r); // < 0 — вода
 // места: r — радиус, z — сколько сиплых, t — уровень добычи, ic — значок на карте
 const PLACES = [
@@ -106,7 +107,7 @@ function rayWorld(o, d, max, sight) {
 const clearLine = (a, b) => { const d = b.clone().sub(a), l = d.length(); return rayWorld(a, d.multiplyScalar(1 / l), l, true).d >= l - .3; };
 
 /* ---------- рельеф ---------- */
-const W = { t: 8, day: 1, rain: 0, rainT: 0, fogT: .25, fog: .25, wxT: 200, wet: 0, uWet: { value: 0 }, snow: 0, uSnow: { value: 0 }, uT: { value: 0 }, night: 0, trees: [] };
+const W = { t: 8, day: 1, rain: 0, rainT: 0, fogT: .25, fog: .25, wxT: 200, wet: 0, uWet: { value: 0 }, snow: 0, uSnow: { value: 0 }, uSea: { value: new THREE.Vector4(0, 1, 0, 0) }, uT: { value: 0 }, night: 0, trees: [] };
 const SUND = V3(0, 1, 0); let sun, hemi, sky, scene, cam, R3, canvas, HT, SPL;
 function makeHeights() {
   for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) HM[j * GN + i] = baseH(i * GC - WS / 2, j * GC - WS / 2);
