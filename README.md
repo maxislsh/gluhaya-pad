@@ -99,3 +99,7 @@
 - Поверхности и небо: [Poly Haven](https://polyhaven.com) и [ambientCG](https://ambientcg.com), CC0, через npm `aframe-enviropacks` и `com.mavrodiev.asset-library`.
 - Листья и кора: [ez-tree](https://github.com/dgreenheck/ez-tree), MIT, © Daniel Greenheck.
 - Сосна и трава: «Pine trees pack» и «Grass pack», автор LOLIPOP (Sketchfab, lolipop_1707), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Кадры вырезаны, перекрашены и собраны в атлас.
+
+## Обновление 16
+
+- `js/folk.js`: люди вблизи. `HOLD` держит оружие двумя руками (локти считаются, стойки `HOLD.S`), `Man.pose` вызывает его последним. В сетке `HUM.geo` метки `fx`: x слой волос (борода, ёжик), y кровь, z грязь; у сиплых z больше .6 и кожа становится больной.
