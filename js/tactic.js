@@ -41,9 +41,9 @@ const BALL = {
     for (let i = 0; i < (d.pel || 1); i++) {
       const v = P.dir(); v.x += rnd(-1, 1) * sp; v.y += rnd(-1, 1) * sp; v.z += rnd(-1, 1) * sp; v.normalize(); const p = o.clone(); let left = 260, k = 1, was = null;
       for (let n = 0; n < 5 && left > 0; n++) {
-        const w = rayWorld(p, v, left), e = ENEMY.ray(p, v, w.d); let adv;
-        if (e) { if (e.z === was) break; was = e.z; const f = d.pel ? smooth(38, 8, e.d) : 1, q = p.clone().addScaledVector(v, e.d); e.z.hit(this.plate(e, d.dmg * f * k * (e.head ? 2.8 : e.leg ? .6 : 1), d.pen, q), v, e); SKILL.add('gun', d.pel ? .15 : e.head ? 1.2 : .7); FX.blood(q, v); if (d.pel || d.pen < .7) break; adv = e.d + .5; k *= .55; }
-        else if (w.o) { FX.puff(p.clone().addScaledVector(v, w.d), w.o === 'ground' ? '#6b5a42' : '#a89b80'); if (w.o === 'ground') break; if (w.o.door && !w.o.door.lk && chance(.4)) hitDoor(w.o.door, .5); const th = w.o.t === 0 ? 2 * Math.min(w.o.hw, w.o.hd, (w.o.y1 - w.o.y0) / 2) : 9, need = w.o.door && !w.o.door.lk ? .25 : th < .1 ? .45 : th < .17 ? .8 : 9; if (d.pel || d.pen < need) break; adv = w.d + th + .12; k *= need < .3 ? .8 : .6; } else break;
+        const w = rayWorld(p, v, left), e = ENEMY.ray(p, v, w.d); let adv; { const c = FIGHT.corpse(p, v, e ? e.d : w.d, d); if (c && d.pel) break; }
+        if (e) { if (e.z === was) break; was = e.z; const f = d.pel ? smooth(38, 8, e.d) : 1, q = FIGHT.flesh(e, p, v, d) || p.clone().addScaledVector(v, e.d); e.z.hit(this.plate(e, d.dmg * f * k * (e.head ? 2.8 : e.leg ? .6 : 1), d.pen, q), v, e); SKILL.add('gun', d.pel ? .15 : e.head ? 1.2 : .7); FX.blood(q, v); if (d.pel || d.pen < .7) break; adv = e.d + .5; k *= .55; }
+        else if (w.o) { FIGHT.imp(p, v, w, d.pel); if (w.o === 'ground') break; if (w.o.door && !w.o.door.lk && chance(.4)) hitDoor(w.o.door, .5); const th = w.o.t === 0 ? 2 * Math.min(w.o.hw, w.o.hd, (w.o.y1 - w.o.y0) / 2) : 9, need = w.o.door && !w.o.door.lk ? .25 : th < .1 ? .45 : th < .17 ? .8 : 9; if (d.pel || d.pen < need) break; adv = w.d + th + .12; k *= need < .3 ? .8 : .6; } else break;
         p.addScaledVector(v, adv); left -= adv;
       }
     }
