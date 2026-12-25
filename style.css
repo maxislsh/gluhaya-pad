@@ -94,3 +94,4 @@ body:has(.pan:not([hidden])) #hud>*:not(#toasts),body:has(.pan:not([hidden])) #b
 .touch #dog{top:calc(max(14px,env(safe-area-inset-top)) + 96px)}.touch #pal:not([hidden])~#dog{top:calc(max(14px,env(safe-area-inset-top)) + 150px)}#tPal{left:calc(24px + env(safe-area-inset-left));top:46%}.drive #tPal{display:none}
 
 #air{position:absolute;left:46%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(210px,24vw);text-align:center;font:700 16px "PT Sans Narrow"}#air[hidden]{display:none}#air i{display:block;height:6px;background:#0008;margin-top:4px;border-radius:3px;overflow:hidden}#air u{display:block;height:100%;background:#9fdcd6}#air.low{color:#ff9d80}#air.low u{background:#ff7a5a}
+.frl div{grid-template-columns:minmax(0,1fr) minmax(24px,60px) 76px;gap:8px}.frl b{font-size:14px}

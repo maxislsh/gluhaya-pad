@@ -125,7 +125,7 @@ const HUT = {
   light() { if (this.G) for (const s of this.G) { s.material.opacity = W.night * .9; s.visible = W.night > .05 && !DEEP.on; } if (G.hut.s < 3 || W.night < .3 || DEEP.on || !this.L.length) return; let b = null, bd = 1e9; for (const l of this.L) { const d = Math.hypot(l[0] - P.x, l[2] - P.z); if (d < bd) { bd = d; b = l; } } if (bd < 34) LGT.req(1, b[0], b[1], b[2], 2.6 * W.night, 30, 0xffc98a); }
 };
 /* кто кому враг */
-const FOE = (a, b) => (a.side !== b.side || a.fac && b.fac && a.fac !== b.fac) && !a.peace && !b.peace && !a.cap && !b.cap;
+const FOE = (a, b) => (a.side !== b.side || a.fac && b.fac && a.fac !== b.fac) && !a.peace && !b.peace && !a.calm && !b.calm && !a.cap && !b.cap;
 Object.assign(Man.prototype, {
   arm(g) { if (this.gm) { this.m.hand.remove(this.gm); this.gm = null; } this.gun = g; this.mag = GUNN[g].mag; const q = this.gm = new THREE.Mesh(MODEL.geo(g), MATI); q.quaternion.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, Math.PI))); q.castShadow = true; this.m.hand.add(q); },
   // попадание от другого человека
