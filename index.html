@@ -5,11 +5,11 @@
 <title>Глухая Падь</title>
 <meta name="claude:search" content="Браузерная 3D-игра на выживание «Глухая Падь» от первого лица. Игрок бродит по брошенной осенней долине с деревнями, лесом и озером, ищет еду, воду, одежду и оружие, прячется от заболевших людей, охотится, жжёт костры и чинит радиопередатчик, чтобы вызвать вертолёт. Мрачная таёжная осень, дождь, туман и ночь с фонарём. Для одного игрока, с клавиатуры или телефона.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#1b211c">
+<meta name="theme-color" content="#14130f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kelly+Slab&family=PT+Sans+Narrow:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800;900&family=Sofia+Sans+Semi+Condensed:wght@400;500;600;700&family=Caveat:wght@600&family=PT+Sans+Narrow:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/192.png">
@@ -56,11 +56,12 @@
 </div>
 <div id="inv" class="pan" hidden>
   <section id="near"><h2>Рядом</h2><div class="grid"></div><div id="craft"></div></section>
-  <section id="bag"><h2>Рюкзак <em></em></h2><div class="grid"></div></section>
-  <section id="self"><h2>На себе</h2><div id="eq"></div><div id="info"></div></section>
+  <section id="bag"><h2>Рюкзак <em></em><button id="bSort">Разложить</button></h2><div id="capb"><u></u></div><div class="grid"></div><div id="info"></div></section>
+  <section id="self"><h2>На себе</h2><div id="eq"></div></section>
   <button class="x" aria-label="Закрыть">Закрыть</button>
 </div>
-<div id="mapv" class="pan" hidden><canvas id="map"></canvas><aside><h2>Карта долины</h2><p id="mgoal"></p><ul id="leg"></ul><p id="mnotes"></p></aside><button class="x">Закрыть</button></div>
+<nav id="tabs" hidden><button data-t="inv">Вещи<kbd>Tab</kbd></button><button data-t="mapv">Карта<kbd>M</kbd></button><button data-t="menu">Пауза</button><button data-t="">Закрыть<kbd>Esc</kbd></button></nav>
+<div id="mapv" class="pan" hidden><div id="mapw"><canvas id="map"></canvas><div id="zoom"><button data-z="1.5" aria-label="Ближе">+</button><button data-z=".667" aria-label="Дальше">−</button><button data-z="me" aria-label="Показать, где вы">◎</button></div></div><aside data-t="goal"><h2>Карта долины</h2><div id="mt"><button data-t="goal">Задания</button><button data-t="leg">Места</button><button data-t="notes">Записки</button></div><p id="mgoal"></p><ul id="leg"></ul><p id="mnotes"></p></aside><button class="x">Закрыть</button></div>
 <div id="note" class="pan" hidden><article><h2></h2><p></p><button class="x">Убрать</button></article></div>
 <div id="menu" class="pan" hidden><div class="card"><h2></h2><div id="mb"></div></div></div>
 <main id="start">
@@ -79,6 +80,6 @@
 <script src="js/ride.js"></script>
 <script src="js/mood.js"></script><script src="js/moves.js"></script><script src="js/tactic.js"></script><script src="js/guns.js"></script>
 <script src="js/story.js"></script><script src="js/dam.js"></script><script src="js/town.js"></script><script src="js/raid.js"></script><script src="js/raid2.js"></script><script src="js/shelter.js"></script><script src="js/living.js"></script>
-<script src="js/sea.js"></script><script src="js/ocean.js"></script><script src="js/dog.js"></script><script src="js/faction.js"></script><script src="js/video.js"></script><script src="js/beasts.js"></script><script src="js/war.js"></script><script src="js/look.js"></script><script src="js/audio.js"></script><script src="js/surv.js"></script><script src="js/main.js"></script>
+<script src="js/sea.js"></script><script src="js/ocean.js"></script><script src="js/dog.js"></script><script src="js/faction.js"></script><script src="js/video.js"></script><script src="js/beasts.js"></script><script src="js/war.js"></script><script src="js/look.js"></script><script src="js/audio.js"></script><script src="js/skin.js"></script><script src="js/surv.js"></script><script src="js/main.js"></script>
 </body>
 </html>
