@@ -28,7 +28,7 @@ function draw() { if (TOUCH) { R3.shadowMap.autoUpdate = false; R3.shadowMap.nee
 function title(t) { const a = 2.55 + Math.sin(t * .03) * .1; cam.position.set(-60 + Math.sin(a) * 74, hAt(-60, 335) + 9, 340 + Math.cos(a) * 74 + 0); cam.position.y = Math.max(cam.position.y, hAt(cam.position.x, cam.position.z) + 3); cam.lookAt(-92, hAt(-70, 335) + 5, 322); }
 let last = 0;
 function loop(t) {
-  requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || .016), raw = t - last; last = t; if (window.STOP || document.hidden) return; if (!G.on) { G.time += dt; TREES.upd(); title(G.time); SEASON.pre(); updSky(dt); SEASON.sky(); draw(); return; }
+  requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || .016), raw = t - last; last = t; if (window.STOP || document.hidden) return; if (!G.on) { G.time += dt; TREES.upd(); title(G.time); SEASON.pre(); updSky(dt); SEASON.sky(); draw(); ICON.warm(2); return; }
   const freeze = UI.open === 'menu' && !P.dead; if (!freeze) { step(dt); view(dt); } else FACE.view(dt); draw(); VID.frame(raw);
 }
 function events() {

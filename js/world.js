@@ -105,13 +105,16 @@ function makeHeights() {
 const b0 = q => HM[q];
 // карта покрытия: R — асфальт, G — земля, B — поле
 function makeSplat() {
-  const S = OPT.hi ? 2048 : 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), k = S / WS; g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.setTransform(k, 0, 0, k, S / 2, S / 2); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
+  const S = OPT.hi ? 2048 : 1024, c = document.createElement('canvas'); c.width = c.height = S; let g = c.getContext('2d'); const k = S / WS; g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.setTransform(k, 0, 0, k, S / 2, S / 2); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
   g.fillStyle = '#00f'; for (const f of FIELDS) { g.save(); g.translate(f[0], f[1]); g.rotate(f[4]); g.fillRect(-f[2] / 2, -f[3] / 2, f[2], f[3]); g.restore(); }
+  // размываем слоем целиком: фильтр на каждый мазок держал загрузку две лишние секунды
+  const layer = (px, f) => { const t = document.createElement('canvas'); t.width = t.height = S; const q = g; g = t.getContext('2d'); g.setTransform(q.getTransform()); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round'; f(); g = q; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'blur(' + px + 'px)'; g.drawImage(t, 0, 0); g.restore(); };
   const line = (r, w, s) => { g.strokeStyle = s; g.lineWidth = w; g.beginPath(); r.pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke(); };
-  g.filter = 'blur(' + (k * .5) + 'px)'; for (const r of ROADS) if (r.k === 'd') { line(r, r.w + 1, 'rgba(0,120,0,1)'); line(r, r.w - 1.4, 'rgba(0,110,0,1)'); } else line(r, r.w + 2.6, 'rgba(0,170,0,1)');
+  layer(k * .5, () => { for (const r of ROADS) if (r.k === 'd') { line(r, r.w + 1, 'rgba(0,120,0,1)'); line(r, r.w - 1.4, 'rgba(0,110,0,1)'); } else line(r, r.w + 2.6, 'rgba(0,170,0,1)');
   g.fillStyle = 'rgba(0,150,0,1)'; for (const b of BLD) { g.save(); g.translate(b.x, b.z); g.rotate(-b.a); g.fillRect(-b.w / 2 - 1.2, -b.d / 2 - 1.2, b.w + 2.4, b.d + 2.4); if (b.door) { g.beginPath(); g.ellipse(b.door[0], b.door[1], 2.4, 3, 0, 0, TAU); g.fill(); } g.restore(); }
   for (const p of YARDS) { g.fillStyle = `rgba(${p[4] ? 230 : 0},${p[4] ? 0 : 190},0,1)`; g.save(); g.translate(p[0], p[1]); g.rotate(-(p[5] || 0)); g.fillRect(-p[2] / 2, -p[3] / 2, p[2], p[3]); g.restore(); }
-  g.filter = 'blur(' + (k * .2) + 'px)'; for (const r of ROADS) if (r.k === 'a') line(r, r.w, 'rgba(255,0,0,1)'); g.filter = 'none';
+  });
+  layer(k * .2, () => { for (const r of ROADS) if (r.k === 'a') line(r, r.w, 'rgba(255,0,0,1)'); });
   SPL = new THREE.CanvasTexture(c); SPL.flipY = false; SPL.anisotropy = 4; SPL.generateMipmaps = true; W.spl = g.getImageData(0, 0, S, S).data; W.splS = S;
 }
 const splAt = (x, z) => { const S = W.splS, i = clamp((x / WS + .5) * S | 0, 0, S - 1), j = clamp((z / WS + .5) * S | 0, 0, S - 1), q = (j * S + i) * 4; return [W.spl[q] / 255, W.spl[q + 1] / 255, W.spl[q + 2] / 255]; };
