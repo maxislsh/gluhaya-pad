@@ -1,7 +1,7 @@
 'use strict';
 /* Настройка картинки под компьютер: наборы, отдельные ползунки, счётчик кадров, подбор и удержание кадров */
 const VQ = [ // hi: подробный мир, fx: проходы картинки, res: чёткость, gr: трава [травинок, радиус], sh: тени, nr: до скольких метров деревья настоящие
-  { n: 'Быстрая', hi: false, fx: 0, res: .85, gr: 0, sh: 0, nr: 0 }, { n: 'Средняя', hi: false, fx: 1, res: 1, gr: 1, sh: 1, nr: 0 }, { n: 'Красивая', hi: true, fx: 2, res: 1, gr: 2, sh: 2, nr: 1 }, { n: 'Ультра', hi: true, fx: 2, res: 1.15, gr: 3, sh: 3, nr: 2 }
+  { n: 'Лёгкая', hi: false, fx: 0, res: .8, gr: 0, sh: 0, nr: 0 }, { n: 'Средняя', hi: false, fx: 1, res: 1, gr: 1, sh: 1, nr: 0 }, { n: 'Красивая', hi: true, fx: 2, res: 1, gr: 2, sh: 2, nr: 1 }, { n: 'Ультра', hi: true, fx: 2, res: 1.15, gr: 3, sh: 3, nr: 2 }
 ];
 OPT.fov = OPT.fov ?? 70; OPT.bob = OPT.bob ?? 1; OPT.shp = OPT.shp ?? .16; OPT.keep = OPT.keep ?? 2; OPT.fpsc = OPT.fpsc ?? 0; if (OPT.q === undefined) { OPT.q = OPT.fx > 1 ? 2 : OPT.fx; const q = VQ[OPT.q]; Object.assign(OPT, { res: q.fx ? 1 : .85, gr: q.hi ? 2 : 1, sh: q.hi ? 2 : 1, nr: q.hi ? 1 : 0 }); }
 const VID = {
@@ -10,9 +10,16 @@ const VID = {
   px() { return Math.max(.4, Math.min(devicePixelRatio || 1, OPT.q > 2 ? 2 : OPT.hi ? 1.75 : TOUCH ? 1.4 : 1) * (OPT.res || 1) * this.k); },
   gpu() { if (this.g !== undefined) return this.g; let s = ''; try { const c = R3.getContext(), e = c.getExtension('WEBGL_debug_renderer_info'); s = String(c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER) || ''); } catch { } const m = s.match(/ANGLE \([^,]*, (.*?)(?: Direct3D| OpenGL| Vulkan|, |\))/); return this.g = (m ? m[1] : s).replace(/\(R\)|\(TM\)|\(0x[0-9a-f]+\)|ANGLE Metal Renderer: /gi, '').replace(/\s+/g, ' ').trim(); },
   soft() { return /swiftshader|llvmpipe|basic render|software/i.test(this.gpu()); }, weak() { return /intel/i.test(this.gpu()) && !/arc/i.test(this.gpu()); },
+  // первый запуск: по названию видеокарты берём набор полегче, потом замеряем кадр и, если тяжело, спускаемся ниже
+  guess() { if (OPT.auto || navigator.webdriver && !window.AUTO) return; const s = this.gpu(); if (this.soft()) this.pre(0); else if (this.weak() || /mali|adreno|powervr|gtx? ?[4-9][0-9]0\b|radeon.*(vega|r[2-7]\b)|mx ?[1-4][0-9]0/i.test(s)) this.pre(TOUCH ? 1 : Math.min(OPT.q, 1)); },
+  pre(i) { if (OPT.q <= i) return; const q = VQ[i]; Object.assign(OPT, { q: i, hi: q.hi, fx: q.fx, res: q.res, gr: q.gr, sh: q.sh, nr: q.nr }); },
+  async auto(w) {
+    if (OPT.auto || navigator.webdriver && !window.AUTO) return; await w('Подбираю графику…'); const old = OPT.q; try { TREES.upd(); title(0); for (let i = OPT.q; i >= 0; i--) { if (i !== OPT.q) { this.set(i); title(0); await new Promise(r => setTimeout(r, 20)); } const m = this.ms(); if (m < 12.5) break; if (!i && m > 24) { OPT.res = .65; resize(); } } } catch (e) { console.error(e); } OPT.auto = 1; this.save(); if (OPT.q !== old) setTimeout(() => UI.toast(`Графика подобрана под ваш компьютер: «${VQ[OPT.q].n}». Поменять можно в настройках.`), 1500);
+  },
+  lite() { const L = !OPT.hi; for (const m of [MAT, MATV, GMAT_, PHOTO.gm]) if (m && m.defines && (m.defines.LITE !== undefined) !== L) { if (L) m.defines.LITE = 1; else delete m.defines.LITE; m.needsUpdate = true; } },
   // применить всё сразу, без перезагрузки страницы
   apply(w) {
-    this.k = 1; this.ups = 0; this.slow = 16; const S = this.SH[OPT.sh] || this.SH[1], s = sun.shadow; if (s.mapSize.x !== S[0] || W.sr !== S[1]) { s.map?.dispose(); s.map = null; s.mapSize.set(S[0], S[0]); W.sr = S[1]; const c = s.camera; c.left = c.bottom = -W.sr; c.right = c.top = W.sr; c.updateProjectionMatrix(); }
+    this.lite();     this.k = 1; this.ups = 0; this.slow = 16; const S = this.SH[OPT.sh] || this.SH[1], s = sun.shadow; if (s.mapSize.x !== S[0] || W.sr !== S[1]) { s.map?.dispose(); s.map = null; s.mapSize.set(S[0], S[0]); W.sr = S[1]; const c = s.camera; c.left = c.bottom = -W.sr; c.right = c.top = W.sr; c.updateProjectionMatrix(); }
     const key = OPT.gr + '|' + OPT.hi; if (this.gk !== key && w !== 0) { for (const [n, f] of [['grass', makeGrass], ['leaves', makeLeaves]]) { const o = W[n], v = o.visible; scene.remove(o); o.geometry.dispose(); o.material.dispose(); f(); W[n].visible = v; } } this.gk = key; W.grass.geometry.instanceCount = this.grass()[0]; if (TREES.far) TREES.upd(true); GFX.mSh && (GFX.mSh.uniforms.k.value = OPT.shp); resize();
   },
   set(i) { const q = VQ[i]; Object.assign(OPT, { q: i, hi: q.hi, fx: q.fx, res: q.res, gr: q.gr, sh: q.sh, nr: q.nr }); this.apply(); },

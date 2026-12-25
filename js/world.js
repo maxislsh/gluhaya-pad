@@ -113,7 +113,7 @@ function makeHeights() {
 const b0 = q => HM[q];
 // карта покрытия: R — асфальт, G — земля, B — поле
 function makeSplat() {
-  const S = OPT.hi ? 2048 : 1024, c = document.createElement('canvas'); c.width = c.height = S; let g = c.getContext('2d'); const k = S / WS; g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.setTransform(k, 0, 0, k, S / 2, S / 2); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
+  const S = OPT.hi ? 2048 : 1024, c = document.createElement('canvas'); c.width = c.height = S; let g = c.getContext('2d', { willReadFrequently: true }); const k = S / WS; g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.setTransform(k, 0, 0, k, S / 2, S / 2); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
   g.fillStyle = '#00f'; for (const f of FIELDS) { g.save(); g.translate(f[0], f[1]); g.rotate(f[4]); g.fillRect(-f[2] / 2, -f[3] / 2, f[2], f[3]); g.restore(); }
   // размываем слоем целиком: фильтр на каждый мазок держал загрузку две лишние секунды
   const layer = (px, f) => { const t = document.createElement('canvas'); t.width = t.height = S; const q = g; g = t.getContext('2d'); g.setTransform(q.getTransform()); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round'; f(); g = q; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'blur(' + px + 'px)'; g.drawImage(t, 0, 0); g.restore(); };

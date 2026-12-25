@@ -122,5 +122,5 @@ for f, s, q in (('photo.js', 1024, 80), ('photo-s.js', 512, 74)):
     o = {'n': [d[0] for d in L], 's': s, 'c': [], 'b': [], 'm': []}
     for d in L: C, N = layer(d, s); o['c'].append(webp(C, q)); o['b'].append(webp(N, q - 6)); o['m'].append([round(float(v), 4) for v in lin(np.asarray(C).astype(np.float32)).mean((0, 1))])
     k = 1 if s > 600 else 2; o['leaf'] = webp(bleed(lv.resize((1024, 1024), Image.LANCZOS)) if k > 1 else lv, 84, exact=True); o['grass'] = webp(bleed(gs.resize((1024, 512), Image.LANCZOS)) if k > 1 else gs, 86, exact=True); o['sky'] = webp(cl.resize((2048 // k, 512 // k), Image.LANCZOS), 88)
-    t = 'const PHOTOD = ' + json.dumps(o, separators=(',', ':')) + ';'; open(f'{OUT}/{f}', 'w').write(t); print(f, len(t) >> 10, 'КБ', {a: sum(map(len, o[a])) >> 10 if isinstance(o[a], list) else len(o[a]) >> 10 for a in ('c', 'b', 'leaf', 'grass', 'sky')})
+    t = ('const PHOTOB = ' if f == 'photo.js' else 'const PHOTOD = ') + json.dumps(o, separators=(',', ':')) + ';'; open(f'{OUT}/{f}', 'w').write(t); print(f, len(t) >> 10, 'КБ', {a: sum(map(len, o[a])) >> 10 if isinstance(o[a], list) else len(o[a]) >> 10 for a in ('c', 'b', 'leaf', 'grass', 'sky')})
 if len(sys.argv) > 5: lv.save(sys.argv[5] + '/leaf.png'); gs.save(sys.argv[5] + '/grass.png'); cl.save(sys.argv[5] + '/sky.png')

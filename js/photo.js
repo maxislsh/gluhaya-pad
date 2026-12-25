@@ -4,12 +4,23 @@
 const PHOTO = {
   ok: false, L: {}, uO: { value: null }, uC: { value: null }, uN: { value: null },
   async load() {
-    if (!R3.capabilities.isWebGL2) return; const small = TOUCH || !OPT.hi; try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = small ? 'data/photo-s.js' : 'data/photo.js'; s.onload = ok; s.onerror = no; document.body.append(s); }); await this.unpack(PHOTOD); this.ok = true; } catch (e) { console.warn('фотоповерхности не загрузились', e); }
+    if (!R3.capabilities.isWebGL2) return; try { await this.get('data/photo-s.js'); await this.unpack(PHOTOD); this.ok = true; } catch (e) { console.warn('фотоповерхности не загрузились', e); }
   },
+  get: u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.body.append(s); }),
+  // чёткий набор приходит, когда меню уже на экране, и подменяет маленький
+  async big() {
+    if (!this.ok || this.hd || TOUCH || !OPT.hi || VID.soft() && !window.HD) return; this.hd = 1; try {
+      await this.get('data/photo.js'); const D = PHOTOB, S = D.s, n = D.n.length, c = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d', { willReadFrequently: true }), nap = t => new Promise(r => setTimeout(r, t));
+      for (const [k, u, s] of [['c', this.uC, 1], ['b', this.uN, 0]]) { const d = new Uint8Array(S * S * 4 * n); for (let i = 0; i < n; i++) { const im = await this.img(D[k][i]); q.drawImage(im, 0, 0, S, S); d.set(q.getImageData(0, 0, S, S).data, i * S * S * 4); D[k][i] = null; await nap(6); } const o = u.value; u.value = this.arr(d, S, n, s); await nap(60); o.dispose(); }
+      const [lf, gr, sk] = await Promise.all([this.img(D.leaf), this.img(D.grass), this.img(D.sky)]); this.leaf = lf; for (const [t, i] of [[this.grass, gr], [this.sky, sk]]) { t.dispose(); t.image = i; t.needsUpdate = true; await nap(30); } const l = TEX.T.leaf, e = new Image(); await new Promise(r => { e.onload = e.onerror = r; e.src = TEXD.leaf; }); const a = leafAtlas(e); l.dispose(); l.image = a; l.needsUpdate = true; D.leaf = D.grass = D.sky = null;
+    } catch (e) { console.warn('чёткие фотографии не загрузились', e); }
+  },
+  img: b => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/webp;base64,' + b; }),
+  arr(d, S, n, srgb) { const t = new THREE.DataTexture2DArray(d, S, S, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = VID.soft() ? 1 : srgb ? OPT.hi ? 8 : 2 : OPT.hi ? 4 : 1; t.needsUpdate = true; return t; },
   async unpack(D) {
-    const S = D.s, n = D.n.length, img = b => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/webp;base64,' + b; }); D.n.forEach((k, i) => this.L[k] = i); this.m = D.m;
+    const S = D.s, n = D.n.length, img = this.img; D.n.forEach((k, i) => this.L[k] = i); this.m = D.m;
     const c = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d', { willReadFrequently: true });
-    const arr = async (B, srgb) => { const d = new Uint8Array(S * S * 4 * n), I = await Promise.all(B.map(img)); I.forEach((im, i) => { q.drawImage(im, 0, 0, S, S); d.set(q.getImageData(0, 0, S, S).data, i * S * S * 4); }); const t = new THREE.DataTexture2DArray(d, S, S, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = VID.soft() ? 1 : srgb ? OPT.hi ? 8 : 2 : OPT.hi ? 4 : 1; t.needsUpdate = true; return t; };
+    const arr = async (B, srgb) => { const d = new Uint8Array(S * S * 4 * n), I = await Promise.all(B.map(img)); I.forEach((im, i) => { q.drawImage(im, 0, 0, S, S); d.set(q.getImageData(0, 0, S, S).data, i * S * S * 4); }); return this.arr(d, S, n, srgb); };
     this.uC.value = await arr(D.c, 1); this.uN.value = await arr(D.b); const [lf, gr, sk] = await Promise.all([img(D.leaf), img(D.grass), img(D.sky)]); this.leaf = lf;
     const tx = (i, s) => { const t = new THREE.Texture(i); if (s) t.encoding = THREE.sRGBEncoding; t.needsUpdate = true; return t; }; this.grass = tx(gr, 1); this.grass.anisotropy = 4; this.sky = tx(sk); this.sky.wrapS = THREE.RepeatWrapping; this.sky.generateMipmaps = false; this.sky.minFilter = THREE.LinearFilter; D.c = D.b = D.leaf = D.grass = D.sky = null;
     // тень под кронами и у стен: пятна рисуются после посадки леса
@@ -19,7 +30,7 @@ const PHOTO = {
     if (!this.ok) return; const o = this.oc, S = o.width, k = S / WS, g = o.getContext('2d'), R = { spruce: 2.6, pine: 2.4, larch: 2.6, birch: 2.5, aspen: 3, rowan: 1.8, bush: 1.2, fir: 1.2 }; g.setTransform(k, 0, 0, k, S / 2, S / 2);
     const b = document.createElement('canvas'); b.width = b.height = 32; const q = b.getContext('2d'), gr = q.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(.45, 'rgba(0,0,0,.34)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32);
     for (const t of W.trees) { if (t.x < -900) continue; const r = (R[t.k] || R[t.k.replace('2', '')] || 0) * t.s * 1.35; if (r) g.drawImage(b, t.x - r, t.z - r, r * 2, r * 2); }
-    g.filter = `blur(${Math.max(1, k * .9)}px)`; g.fillStyle = 'rgba(0,0,0,.6)'; for (const e of BLD) { g.save(); g.translate(e.x, e.z); g.rotate(-e.a); g.fillRect(-e.w / 2 - .5, -e.d / 2 - .5, e.w + 1, e.d + 1); g.restore(); } g.filter = 'none'; this.uO.value.needsUpdate = true;
+{ const t = document.createElement('canvas'); t.width = t.height = S; const h = t.getContext('2d'); h.setTransform(k, 0, 0, k, S / 2, S / 2); h.fillStyle = 'rgba(0,0,0,.6)'; for (const e of BLD) { if (Math.abs(e.x) > WS || Math.abs(e.z) > WS) continue; h.save(); h.translate(e.x, e.z); h.rotate(-e.a); h.fillRect(-e.w / 2 - .5, -e.d / 2 - .5, e.w + 1, e.d + 1); h.restore(); } g.setTransform(1, 0, 0, 1, 0, 0); g.filter = `blur(${Math.max(1, k * .9)}px)`; g.drawImage(t, 0, 0); g.filter = 'none'; } this.uO.value.needsUpdate = true;
   }
 };
 const small2 = () => OPT.hi ? 2048 : 1024;
@@ -31,10 +42,14 @@ vec3 pD(float l,vec2 u,vec2 a,vec2 b){vec3 c=textureGrad(pc,vec3(u,l),a,b).rgb;r
 vec3 pN(float l,vec2 u,vec2 a,vec2 b){vec3 c=textureGrad(pn,vec3(u,l),a,b).rgb;return vec3(c.xy*2.-1.,c.z);}\n`;
 /* ---------- земля: слои с двойной выборкой, чтобы повтор не читался; границы идут по высоте камешков и травинок ---------- */
 const GPH = () => { const l = PHOTO.L; return PGL + `uniform sampler2D po;vec3 aC;vec3 aN;float aW;vec2 dA,dB,eA,eB;float bL;
-void gA(float l,vec2 p,vec2 q,float k,vec3 t,float w){if(w<.012)return;vec3 c,n;if(bL<.99){c=pC(l,p*k,dA*k,dB*k);n=pN(l,p*k,dA*k,dB*k);}if(bL>.01){float j=k*.73;vec3 c2=pC(l,q*j,eA*j,eB*j),m=pN(l,q*j,eA*j,eB*j);vec2 r=vec2(m.x,-m.y);m.xy=vec2(.8*r.x+.6*r.y,.6*r.x-.8*r.y);if(bL<.99){c=mix(c,c2,bL);n=mix(n,m,bL);}else{c=c2;n=m;}}w*=w*(.12+n.z*n.z*1.6);aC+=c*t*w;aN+=n*w;aW+=w;}
+void gA(float l,vec2 p,vec2 q,float k,vec3 t,float w){if(w<.012)return;vec3 c,n;
+#ifdef LITE
+c=bL<.5?pC(l,p*k,dA*k,dB*k):pC(l,q*k*.73,eA*k*.73,eB*k*.73);n=vec3(0.,0.,.5);w*=w;aC+=c*t*w;aN+=n*w;aW+=w;return;
+#endif
+if(bL<.99){c=pC(l,p*k,dA*k,dB*k);n=pN(l,p*k,dA*k,dB*k);}if(bL>.01){float j=k*.73;vec3 c2=pC(l,q*j,eA*j,eB*j),m=pN(l,q*j,eA*j,eB*j);vec2 r=vec2(m.x,-m.y);m.xy=vec2(.8*r.x+.6*r.y,.6*r.x-.8*r.y);if(bL<.99){c=mix(c,c2,bL);n=mix(n,m,bL);}else{c=c2;n=m;}}w*=w*(.12+n.z*n.z*1.6);aC+=c*t*w;aN+=n*w;aW+=w;}
 float cracks(vec2 q){vec2 ci=floor(q),cf=fract(q);float c1=9.,c2=9.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 o=vec2(float(i),float(j)),h=fract(sin(vec2(dot(ci+o,vec2(127.1,311.7)),dot(ci+o,vec2(269.5,183.3))))*43758.5);float e=length(o+h-cf);if(e<c1){c2=c1;c1=e;}else if(e<c2)c2=e;}return c2-c1;}
 void gRock(vec3 w,vec3 g,float k){if(k<.012)return;vec3 a=abs(g);vec2 u=a.x>a.z?vec2(w.z,-w.y):vec2(w.x,-w.y);vec2 x=dFdx(w.xz),y=dFdy(w.xz);vec2 da=a.x>a.z?vec2(dFdx(w.z),-dFdx(w.y)):vec2(dFdx(w.x),-dFdx(w.y)),db=a.x>a.z?vec2(dFdy(w.z),-dFdy(w.y)):vec2(dFdy(w.x),-dFdy(w.y));vec3 c=pC(${l.rock}.,u*.21,da*.21,db*.21)*.6+pC(${l.rock}.,u*.047+.3,da*.047,db*.047)*.4,n=pN(${l.rock}.,u*.21,da*.21,db*.21)+pN(${l.rock}.,u*.047+.3,da*.047,db*.047)*1.3;float f=k*k*(.3+n.z);aC+=c*.85*f;aN+=vec3(n.xy*1.4,n.z)*f;aW+=f;}
-void gBegin(vec2 p,vec2 q,float b){aC=vec3(0.);aN=vec3(0.);aW=0.;dA=dFdx(p);dB=dFdy(p);eA=dFdx(q);eB=dFdy(q);bL=b;}\n`; };
+void gBegin(vec2 p,vec2 q,float b){aC=vec3(0.);aN=vec3(0.);aW=0.;dA=dFdx(p);dB=dFdy(p);eA=dFdx(q);eB=dFdy(q);bL=length(vViewPosition)>34.?step(.5,b):b;}\n`; };
 const GNORM = `{float vd=length(vViewPosition),fd=mix(.35,1.,smoothstep(70.,8.,vd));vec3 b=(viewMatrix*vec4(gNn.x*fd*KB,0.,-gNn.y*fd*KB,0.)).xyz;normal=normalize(normal+b);}`;
 PHOTO.ground = function (m) {
   const l = this.L, mA = (c => (c[0] * .3 + c[1] * .6 + c[2] * .1).toFixed(4))(this.m[this.L.asphalt]); m.onBeforeCompile = s => {
@@ -51,7 +66,9 @@ PHOTO.ground = function (m) {
       gA(${l.grass}.,p,p2,.4,mix(vec3(.42,.5,.4),vec3(.62,.6,.44),gn),max(r*(1.-gn*.55),wf*.35));gA(${l.green}.,p,p2,.36,vec3(.48,.52,.42),r*(.3+gn*.4));
       gA(${l.needle}.,p,p2,.38,vec3(.62,.52,.42),max(wl*(.5+n1),wf*.8));gA(${l.mud}.,p,p2,.34,vec3(.8,.62,.42),wl*(.62-n1*1.2));
       aW=max(aW,1e-4);vec3 c=aC/aW;vec3 nn=aN/aW;gNn=nn;KB=1.;c*=1.+(n*.55+n1*.5)*(1.-ak*.6);c=mix(c,c*mix(.62,1.25,fr),wf*smoothstep(110.,20.,vz)*.8);
+      #ifndef LITE
       if(ak>.25&&vz<70.){float nr=smoothstep(70.,8.,vz),e=cracks(p2*.33+vec2(n1,-n1)*.5+(nn.xy)*.05),q=smoothstep(.035,.004,e)*smoothstep(-.03,.08,n)*nr*ak;c*=1.-q*.72;float e2=cracks(p*1.9+n1),z=smoothstep(.06,.14,n-n1*.4)*ak*nr;c*=1.-smoothstep(.09,.02,e2)*z*.6;c=mix(c,c*.72,step(.63,fract(sin(dot(floor(p/vec2(5.,7.)),vec2(12.9,78.2)))*437.5))*step(.2,fract(p.x/5.))*step(.3,fract(p.y/7.))*nr);}
+#endif
       c*=mix(vec3(1.),mix(vec3(.62,.74,.5),vec3(1.12,1.,.72),smoothstep(-.12,.1,n+n1*.5)),smoothstep(25.,90.,vz)*r*(1.-ak));float oc=texture2D(po,p/${WS}.+.5).r;c*=mix(1.,oc,.72);
       float pud=wet*smoothstep(.0,.05,texture2D(ts,p*.027).b-.5)*max(dk,ak);KR=mix(mix(mix(.96,.86,ak),.55,wet*.7),.06,pud);gNn.xy*=1.-pud*.95;c=max(c,0.)*mix(1.,.6,wet*.8)*mix(1.,.6,pud);
       if(snow>0.){float rd=max(dk*.45,ak),m=smoothstep(.1,.45,snow*1.45-.35-n1*.9-(nn.z-.5)*.7-rd*.35)*smoothstep(.5,.74,up)*(1.-mud*.9);m*=mix(1.,.62+n1*.9,rd);if(m>.01){vec3 sc=pC(${l.snow}.,p*.22,dA*.22,dB*.22),sn=pN(${l.snow}.,p*.22,dA*.22,dB*.22);c=mix(c,(.72+.5*sc)*vec3(.62,.67,.75)*(1.+n*.2)*mix(1.,oc,.35),clamp(m,0.,1.));gNn.xy=mix(gNn.xy,sn.xy*1.2,m);KR=mix(KR,.7,m);}}
@@ -101,7 +118,7 @@ PHOTO.wall = function (m, sm) {
 };
 {
   const im = initMat; initMat = function () { im(); if (PHOTO.ok) { PHOTO.wall(MAT, false); PHOTO.wall(MATV, true); PHOTO.plain(GMAT()); } };
-  const mt = makeTerrain; makeTerrain = function () { const add = scene.add; let g = null; scene.add = function (...a) { for (const o of a) if (o.isMesh && o.geometry.attributes.fo && !g) g = o.material; return add.apply(this, a); }; mt(); delete scene.add; if (PHOTO.ok && g) PHOTO.ground(g); };
+  const mt = makeTerrain; makeTerrain = function () { const add = scene.add; let g = null; scene.add = function (...a) { for (const o of a) if (o.isMesh && o.geometry.attributes.fo && !g) g = o.material; return add.apply(this, a); }; mt(); delete scene.add; if (PHOTO.ok && g) { PHOTO.ground(g); PHOTO.gm = g; } };
 }
 /* ---------- листва: клетки с фотографиями веток поверх нарисованных ---------- */
 {

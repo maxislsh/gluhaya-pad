@@ -176,6 +176,8 @@ const ROOM = {
   after('shed', (H, R) => { bottles(H, R, -1.3, .9, 4); });
 }
 {
+  // всё, что стоит внутри дома, помечается для ближнего показа
+  const at = FUR.at; FUR.at = function (H, x, z, a, f) { const M = H.M, i = M.I.length; at.call(this, H, x, z, a, f); if (H.out || H.b.x > 1500) return; const N = M.near || (M.near = []), e = N[N.length - 1]; if (M.I.length === i) return; if (e && e[1] >= i) e[1] = M.I.length; else N.push([i, M.I.length]); };
   // порядок: материалы → мебель; набор догружается, когда меню уже на экране
   const im = initMat; initMat = function () { im(); FURN.init(); }; const wk = RAID.wreck; RAID.wreck = function (...a) { const l = this.l; if (l) FURN.drop(l.X, l.Z); return wk.apply(this, a); }; const up = updSky; updSky = function (dt) { up(dt); ROOM.upd(dt); FURN.upd(); };
   const gp = SHEL.grp; SHEL.grp = function (...a) { const n = FURN.L.length; gp.apply(this, a); const g = this.GR[this.GR.length - 1]; for (const e of FURN.L.slice(n)) e.g = g.m; }; FURN.start = () => FURN.ready || (FURN.ready = FURN.load());

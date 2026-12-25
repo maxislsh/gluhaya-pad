@@ -33,7 +33,11 @@ class Mesher {
   geo() { const g = new THREE.BufferGeometry(), A = (n, a) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, 3)); A('position', this.P); A('normal', this.N); A('color', this.C); A('ku', this.U); g.setIndex(this.I); g.computeBoundingSphere(); return g; }
 }
 // большая сетка делится на квадраты, чтобы видеокарта рисовала только то, что в кадре
+// мебель и утварь в домах лежат отдельно и рисуются только вблизи
+const NEAR = { L: [], T: 0, upd(dt) { this.T -= dt; if (this.T > 0) return; this.T = .2; const R = cam.fov < 40 ? 70 : OPT.hi ? 30 : 20, c = cam.position; for (const m of this.L) { const s = m.geometry.boundingSphere; m.visible = s.center.distanceTo(c) - s.radius < R; } } };
+const nearCut = (M, mat, f) => { const I = M.I, a = [], b = [], N = M.near; let j = 0; for (let i = 0; i < I.length; i += 3) { while (j < N.length && i >= N[j][1]) j++; (j < N.length && i >= N[j][0] ? b : a).push(I[i], I[i + 1], I[i + 2]); } M.near = null; M.I = b; if (b.length) for (const m of chunks(M, 16, mat, f)) NEAR.L.push(m); return a; };
 function chunks(M, size, mat, f) {
+  if (M.near && M.near.length) M.I = nearCut(M, mat, f);
   const B = new Map(), P_ = M.P, I = M.I, out = []; for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, x = Math.floor(P_[a] / size), z = Math.floor(P_[a + 2] / size), k = x * 4096 + z; let c = B.get(k); if (!c) B.set(k, c = []); c.push(I[i], I[i + 1], I[i + 2]); }
   for (const L of B.values()) { const map = new Map(), id = []; for (const i of L) { let n = map.get(i); if (n === undefined) map.set(i, n = map.size); id.push(n); } const n = map.size, g = new THREE.BufferGeometry(), S = [['position', M.P], ['normal', M.N], ['color', M.C], ['ku', M.U]].map(([k, A]) => [k, A, new Float32Array(n * 3)]); for (const [o, j] of map) for (const [, A, T] of S) { T[j * 3] = A[o * 3]; T[j * 3 + 1] = A[o * 3 + 1]; T[j * 3 + 2] = A[o * 3 + 2]; } for (const [k, , T] of S) g.setAttribute(k, new THREE.BufferAttribute(T, 3)); g.setIndex(id); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; f && f(m); scene.add(m); out.push(m); }
   return out;
