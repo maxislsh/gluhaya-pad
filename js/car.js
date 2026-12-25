@@ -39,7 +39,7 @@ const VAN = {
 
 /* Всё, на чём ездят и плавают. CAR.cur — на чём игрок сейчас */
 const CAR = {
-  cur: null, get L() { return [VAN, MOTO, BOAT]; }, get on() { return !!this.cur; }, get v() { return this.cur ? this.cur.v : 0; }, set v(v) { if (this.cur) this.cur.v = v; }, get c() { return (this.cur || VAN).c; }, get k() { return this.cur === BOAT ? 'boat' : this.cur === MOTO ? 'moto' : 'van'; },
+  cur: null, get L() { return [VAN, MOTO, BOAT, SBOAT]; }, get on() { return !!this.cur; }, get v() { return this.cur ? this.cur.v : 0; }, set v(v) { if (this.cur) this.cur.v = v; }, get c() { return (this.cur || VAN).c; }, get k() { return this.cur === BOAT || this.cur === SBOAT ? 'boat' : this.cur === MOTO ? 'moto' : 'van'; },
   fresh: () => VAN.fresh(), init() { for (const v of this.L) v.init(); GARAGE.init(); }, sync() { if (this.cur) this.cur.on = false; this.cur = null; document.body.classList.remove('drive'); for (const v of this.L) v.sync(); },
   enter: () => VAN.enter(), place(...a) { (this.cur || VAN).place(...a); }, out(f) { if (this.cur) this.cur.out(f); }, near: () => CAR.L.some(v => v.c.ok && v.near()),
   use(c) { if (this.cur) return this.cur.use(); for (const v of this.L) v.use(c); }, drive(dt) { this.cur.drive(dt); }, cam(dt) { this.cur.cam(dt); }, upd(dt) { (this.cur || VAN).upd(); BOAT.idle(dt); this.look(dt); },
