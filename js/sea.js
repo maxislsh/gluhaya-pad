@@ -57,8 +57,8 @@ const SEAG = { id: 'irt', n: 'Сухогруз «Иртыш»', d: 'Севшее
 };
 const SEA = {
   T: 0, plan: [], win: [], tk: [], C: [DX - 160.5, 57], X: [SX + 158, 0], LH: [SX - 92, -116], sg: null, K: null, it: [], sT: 9, vT: 0,
-  get on() { return P.x < -5000; }, k: () => G.jobs && G.jobs.sea || 0, end: () => G.st && G.st.f.send || 0,
-  mul(p) { if (p.oc) return 1; const x = ZN(p.x), k = this.k(), e = this.end(); return x === 3 ? k === 6 || k === 7 || e === 2 ? 0 : e === 1 ? .35 : 1 : e === 2 ? .7 : 1; },
+  get on() { return P.x < -5000 && P.x > -7500; }, k: () => G.jobs && G.jobs.sea || 0, end: () => G.st && G.st.f.send || 0,
+  mul(p) { if (p.oc) return 1; const x = ZN(p.x), k = this.k(), e = this.end(); if (x === 4) return NORTH.calm() ? 0 : 1; if (!x && NORTH.end()) return (e === 2 ? .7 : 1) * NORTH.ease(); return x === 3 ? k === 6 || k === 7 || e === 2 ? 0 : e === 1 ? .35 : 1 : e === 2 ? .7 : 1; },
   hard: (x, z) => { const u = x - SX; return SEARC.some(r => u > r[0] && u < r[2] && z > r[1] && z < r[3]) || onPier(u, z); },
   // корабль у причала: в день выбора и дальше по расписанию
   in() { const e = this.end(), k = this.k(); return k === 7 || e === 2 || e === 1 && (this.lv > 0 || W.day > G.st.f.sday && (W.day - G.st.f.sday) % 4 === 0); }, lamp() { const k = this.k(); return k === 6 ? !!(this.sg && this.sg.on) : k > 6; },
@@ -83,11 +83,11 @@ const SEA = {
   ground() {
     const U = []; for (let v = -212; v <= 212; v += 4) U.push(v); for (let v = 224; v <= 420; v += 14) U.push(v); const Z = U.slice(); for (let v = 224; v <= 420; v += 14) Z.unshift(-v); const M = new Mesher(), n = U.length, c = new THREE.Color(); M.frame(0, 0, 0, 0);
     for (const z of Z) for (const u of U) { const x = SX + u, h = SEA_H(x, z), a = SEA_H(x + 2, z) - SEA_H(x - 2, z), b = SEA_H(x, z + 2) - SEA_H(x, z - 2), m = Math.hypot(a, 4, b), s = 1 - 4 / m; c.copy(SP.sand).lerp(SP.grass, smooth(3, 4.3, h)).lerp(SP.wet, smooth(1.3, .3, h)).lerp(SP.rock, smooth(.1, .3, s)); if (h < -.4) c.multiplyScalar(.6); M.vert(x, h, z, -a / m, 4 / m, -b / m, c, u, z, 8); }
-    for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + 1, e = a + n; M.I.push(a, e, b, b, e, e + 1); } LAND.mesh(M).castShadow = false;
+    for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + 1, e = a + n; M.I.push(a, e, b, b, e, e + 1); } LAND.mesh(M, GMAT()).castShadow = false;
     const N = new Mesher(); N.frame(0, 0, 0, 0); const q = (u0, z0, u1, z1, cl, k, y = 4.06) => { for (let u = u0; u < u1 - .01; u += 12) for (let z = z0; z < z1 - .01; z += 12) { const s = N.P.length / 3, a = Math.min(u1, u + 12), b = Math.min(z1, z + 12); for (const [p, r] of [[u, z], [a, z], [a, b], [u, b]]) N.vert(SX + p, y, r, 0, 1, 0, cl, p, r, k); N.I.push(s, s + 2, s + 1, s, s + 3, s + 2); } };
     q(-48, -54, 34, 62, SP.con2, 7); q(34, -4, 160, 4, SP.asph, 7, 4.09); for (const s of [-1, 1]) q(34, s > 0 ? 4 : -9, 150, s > 0 ? 9 : -4, SP.conc, 7, 4.07); for (let u = 38; u < 156; u += 7) q(u, -.08, u + 3, .08, CC.ln, 7, 4.12); q(36, -96, 86, -50, SP.con2, 7, 4.07); q(56, -50, 61, -9, SP.asph, 7, 4.07); LAND.mesh(N).castShadow = false;
     // тропа к маяку ложится по земле
-    const Q = new Mesher(); Q.frame(0, 0, 0, 0); const pts = [[-24, -54], [-22, -76], [-10, -98], [-22, -112], [-44, -112], [-84, -111]], L = []; for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < 16; j++) L.push([lerp(pts[i][0], pts[i + 1][0], j / 16), lerp(pts[i][1], pts[i + 1][1], j / 16)]); L.forEach((p, i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], m = Math.hypot(dx, dz) || 1; for (let j = 0; j <= 4; j++) { const t = (j / 4 - .5) * 2.6, u = p[0] - dz / m * t, z = p[1] + dx / m * t; Q.vert(SX + u, SEA_H(SX + u, z) + .06, z, 0, 1, 0, SP.sand, u, z, 8); if (i && j) { const e = i * 5 + j; Q.I.push(e, e - 1, e - 6, e, e - 6, e - 5); } } }); LAND.mesh(Q).castShadow = false; this.path = L;
+    const Q = new Mesher(); Q.frame(0, 0, 0, 0); const pts = [[-24, -54], [-22, -76], [-10, -98], [-22, -112], [-44, -112], [-84, -111]], L = []; for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < 16; j++) L.push([lerp(pts[i][0], pts[i + 1][0], j / 16), lerp(pts[i][1], pts[i + 1][1], j / 16)]); L.forEach((p, i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], m = Math.hypot(dx, dz) || 1; for (let j = 0; j <= 4; j++) { const t = (j / 4 - .5) * 2.6, u = p[0] - dz / m * t, z = p[1] + dx / m * t; Q.vert(SX + u, SEA_H(SX + u, z) + .06, z, 0, 1, 0, SP.sand, u, z, j % 4 ? 5 : 8); if (i && j) { const e = i * 5 + j; Q.I.push(e, e - 1, e - 6, e, e - 6, e - 5); } } }); LAND.mesh(Q, GMAT()).castShadow = false; this.path = L;
   },
   /* ----- стенка, причал, краны, контейнеры ----- */
   quay() {

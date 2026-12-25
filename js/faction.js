@@ -60,7 +60,7 @@ const FACT = {
   call() { const g = G.fr; UI.close(); if (this.out()) return UI.toast('Сюда подмога не дойдёт.', 'bad'); g.cd = W.day; g.cl = G.time + 260; g.h0 = g.h1 = 0; for (const i of [0, 1]) this.help(i); SND.play('quest'); SAY('Сержант Орлов', 'Блокпост на связи. Мы рядом, идём с тобой минут пять.', 5); SAVE.now(); },
   // удар по своим и потери
   hurt(m) { const f = this.of(m.id); if (!f || this.hT > G.time) return; this.hT = G.time + 4; this.add(f, -14); if (this.foe(f)) { this.T = 0; if (m.fp || m.fh) for (const q of MEN.L) if (q.fp === f) q.st = 'idle'; } },
-  died(m, mine) { const g = G.fr; if (m.fk) g.dead[m.fk] = W.day + 3; if (m.fh) g['h' + m.id[2]] = 1; if (!mine || m.side !== 'raid') return; if (m.fcn) { this.add(m.fcn, -7, 1); if (m.fcn === 'rog') this.add('mil', 2, 1); return; } if (m.fj) return; this.add('rog', -3, 1); this.add('mil', 1, 1); this.add('trd', 1, 1); },
+  died(m, mine) { const g = G.fr; if (m.fk) g.dead[m.fk] = W.day + 3; if (m.fh) g['h' + m.id[2]] = 1; if (!mine || m.side !== 'raid') return; if (m.fcn) { this.add(m.fcn, -7, 1); if (m.fcn === 'rog') this.add('mil', 2, 1); return; } if (m.fj || m.nz) return; this.add('rog', -3, 1); this.add('mil', 1, 1); this.add('trd', 1, 1); },
   /* ----- задания ----- */
   PLS: ['azs', 'farm', 'camp', 'saw', 'kord', 'chap'],
   WANT: [['parts', 3], ['canis', 2], ['kit', 2], ['pills', 3], ['fishC', 3], ['rope', 3], ['bag2', 1], ['helm', 1], ['meatC', 3]],

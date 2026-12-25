@@ -90,3 +90,15 @@ function initMat() {
     }; m.customProgramCacheKey = () => 'mesher' + sm; m.extensions = { derivatives: true }; return m;
   }; MAT = mk(false); MATV = mk(true);
 }
+/* Земля города у плотины, порта и перевала: цвет задают вершины, а трава, песок, камень и снег ложатся по текстурам и уклону.
+   Номер вида 8 обычная земля, 5 протоптанная тропа (снега меньше) */
+let GMAT_ = null; const GMAT = () => GMAT_ || (GMAT_ = (() => {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }); m.extensions = { derivatives: true }; m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, { tg: { value: TEX.get('grass') }, ts: { value: TEX.get('sand') }, tr: { value: TEX.get('rock') }, wet: W.uWet, snow: W.uSnow }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 ku;varying vec3 vW,vG;varying float vT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;vG=normal;vT=clamp((8.-ku.z)/3.,0.,1.);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW,vG;varying float vT;uniform sampler2D tg,ts,tr;uniform float wet,snow;float KH,KR;' + BUMP).replace('#include <color_fragment>', `#include <color_fragment>
+      {vec2 p=vW.xz,p2=vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8);float up=normalize(vG).y,n=texture2D(ts,p*.017).b+texture2D(tr,p*.006).b-1.,n1=texture2D(tr,p*.09).b-.5,bl=smoothstep(-.08,.08,texture2D(tr,p*.031).b-.5+n*.3),g=mix(texture2D(tg,p*.55).b,texture2D(tg,p2*.4).b,bl)-.5,d=mix(texture2D(ts,p*.31).b,texture2D(ts,p2*.23).b,bl)-.5,r=texture2D(tr,vW.xy*.11).b+texture2D(tr,vW.zy*.11).b-1.,r2=texture2D(tr,vW.xy*.027+.3).b+texture2D(tr,vW.zy*.027+.3).b-1.;
+      vec3 c=diffuseColor.rgb;float gr=smoothstep(.0,.03,c.g-c.r*.93)*(1.-vT),st=smoothstep(.84,.66,up+n1*.16);vec3 e=mix(c*(1.+d*2.+n1*1.5+n*.5),mix(c,c*vec3(1.35,1.06,.7),smoothstep(-.1,.14,n))*(1.+g*2.3+n1*.9),gr),k=vec3(.105,.1,.092)*(1.+r*2.2+r2*2.2);c=mix(e,k,st);
+      KH=mix(mix(d*.012+n1*.03,g*.016,gr),r*.22+r2*.3,st);KR=mix(1.,.62,wet*.7);c=max(c,0.)*mix(1.,.62,wet*.8);if(snow>0.){float q=smoothstep(.1,.45,snow*1.45-.35-n1*.9-g*.35-vT*.42)*smoothstep(.5,.76,up+n1*.22+r2*.12);c=mix(c,vec3(.33,.375,.45)*(1.+n*.5+g*.2+n1*.45),clamp(q*mix(1.,.6+n1,vT),0.,1.));KH=mix(KH,n1*.03+n*.05,q);KR=mix(KR,.8,q);}diffuseColor.rgb=c;}`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=KR;').replace('#include <normal_fragment_maps>', 'float vd=length(vViewPosition),fd=smoothstep(40.,6.,vd)*mix(.22,1.,smoothstep(1.4,6.,vd));if(fd>0.)normal=bmp(normal,-vViewPosition,KH*fd);');
+  }; return m;
+})());
