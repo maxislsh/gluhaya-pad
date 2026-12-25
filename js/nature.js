@@ -140,14 +140,14 @@ const RIDGE = {
     const m = this.m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthWrite: false, uniforms: { fg: { value: new THREE.Color() }, sc: { value: new THREE.Color() }, am: { value: new THREE.Color() }, sv: { value: SUND }, sn: { value: 0 }, hz: { value: 0 }, sea: { value: 0 } },
       vertexShader: 'attribute vec3 k;varying vec3 vK,vD;void main(){vK=k;vec4 w=modelMatrix*vec4(position,1.);vD=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;gl_Position.z=gl_Position.w;}',
       fragmentShader: `varying vec3 vK,vD;uniform vec3 fg,sc,am,sv;uniform float sn,hz,sea;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
-      void main(){vec3 d=normalize(vD);if(sea>.5&&d.x<.12)discard;float s=1.+vK.z*.5,x=vK.x/s,e=vK.y/s;float c0=floor(x/3.4),tr=h(vec2(c0,1.))*7.+3.,sp=tr*(1.-abs(fract(x/3.4)*2.-1.));if(e<10.-sp-3.*n(vec2(x*.03,2.)))discard;
+      void main(){vec3 d=normalize(vD);float s=1.+vK.z*.5,x=vK.x/s,e=vK.y/s;if(sea>.5&&e<(1.-smoothstep(.1,.62,d.x))*300.)discard;float c0=floor(x/3.4),tr=h(vec2(c0,1.))*7.+3.,sp=tr*(1.-abs(fract(x/3.4)*2.-1.));if(e<10.-sp-3.*n(vec2(x*.03,2.)))discard;
       float a=n(vec2(x*.011+e*.006,e*.013))*.6+n(vec2(x*.03-e*.018,e*.03+7.))*.4,b=n(vec2(x*.32,e*.5)),lit=clamp(.5+(n(vec2(x*.007+e*.012,3.))-n(vec2(x*.007+e*.012+.22,3.)))*2.6,0.,1.);
       vec3 c=mix(vec3(.03,.05,.03),vec3(.16,.105,.026),smoothstep(.45,.62,a))*(.55+b*.8);c=mix(c,vec3(.12,.115,.105)*(.7+b*.5),smoothstep(.62,.7,n(vec2(x*.02,e*.05+3.)))*smoothstep(170.,30.,e)*step(.5,vK.z));c=mix(c,vec3(.6,.65,.73),sn*(.35+.45*b));
       c=c*(am*(.9)+sc*lit*1.5*max(.25,sv.y+.25));float s1=max(dot(d,sv),0.);float hh=(.34+vK.z*.2)+(1.-smoothstep(70.,260.,e))*.0;hh=mix(clamp(hh,0.,.96),1.,hz);c=mix(c,fg+sc*(pow(s1,6.)*.13),hh);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}` });
     const q = this.o = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = -.5; scene.add(q);
   },
   upd() {
-    const o = this.o; if (!o) return; const x = cam.position.x, u = this.m.uniforms, i = x > 1400 ? -1 : x > -900 ? 0 : x > -3000 ? 1 : x > -5000 ? 2 : x > -7500 ? 3 : x > -10500 ? 4 : 5; o.visible = sky.visible && i >= 0 && !DEEP.on; if (!o.visible) return; o.position.set([0, -2000, -4000, -6000, -9000, RX][i], i ? 8 : 0, 0); o.scale.set(i ? .62 : 1, i ? .5 : 1, i ? .62 : 1); u.sea.value = i === 3 ? 1 : 0;
+    const o = this.o; if (!o) return; const x = cam.position.x, u = this.m.uniforms, i = x > 1400 ? -1 : x > -900 ? 0 : x > -3000 ? 1 : x > -5000 ? 2 : x > -7500 ? 3 : x > -10500 ? 4 : 5; o.visible = sky.visible && i >= 0 && !DEEP.on && !OCEAN.un; if (!o.visible) return; o.position.set(i === 3 ? Math.min(SX, x + 420) : [0, -2000, -4000, 0, -9000, RX][i], i ? 8 : 0, 0); o.scale.set(i ? .62 : 1, i ? .5 : 1, i ? .62 : 1); u.sea.value = i === 3 ? 1 : 0;
     u.fg.value.copy(sky.material.uniforms.fg.value); u.sc.value.copy(sun.color).multiplyScalar(sun.intensity * .4); u.am.value.copy(hemi.color).multiplyScalar(hemi.intensity * .55); u.sn.value = Math.max(0, W.uSnow.value); u.hz.value = clamp(W.fog * .75 + W.rain * .35 - .08, 0, 1);
   }
 };
