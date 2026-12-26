@@ -160,3 +160,5 @@ canvas.nv{filter:grayscale(1) contrast(1.1) sepia(1) hue-rotate(75deg) saturate(
 .it b.pc{position:absolute;right:6px;top:6px;width:13px;height:13px;border-radius:50%;border:1px solid #000a}
 #cross.lz{opacity:0}
 body.touch #insp{top:84px;bottom:auto;left:20px}
+#dl_w{grid-column:2;grid-row:1/5;position:relative;align-self:center;display:grid;justify-items:center}#dl_c{width:100%;height:auto;max-height:330px;object-fit:contain;cursor:grab;touch-action:pan-y}#dl_w svg{position:absolute;right:0;bottom:0;width:30px;height:56px;opacity:.9}#doll{grid-template-columns:minmax(0,1fr) 168px minmax(0,1fr)}
+@media(max-width:1000px){#doll{grid-template-columns:112px minmax(0,1fr);gap:5px 8px}#dl_w{grid-column:1;grid-row:1/8;position:sticky;top:0;align-self:start}#doll button{grid-column:2;grid-template-columns:36px minmax(0,1fr);justify-items:start;text-align:left;min-height:48px;padding:5px 7px;gap:8px}#doll button svg{width:36px;height:36px}#doll small{font-size:13px}#dl_w svg{width:22px;height:42px}}

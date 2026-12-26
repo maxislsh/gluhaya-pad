@@ -1,5 +1,5 @@
 'use strict';
-window.VER = 'pad-53';
+window.VER = 'pad-54';
 /* Запуск, сохранение, главный цикл */
 const G = {
   on: false, time: 0, won: false,
