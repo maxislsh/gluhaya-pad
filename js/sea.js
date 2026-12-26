@@ -58,7 +58,7 @@ const SEAG = { id: 'irt', n: 'Сухогруз «Иртыш»', d: 'Севшее
 const SEA = {
   T: 0, plan: [], win: [], tk: [], C: [DX - 160.5, 57], X: [SX + 158, 0], LH: [SX - 92, -116], sg: null, K: null, it: [], sT: 9, vT: 0,
   get on() { return P.x < -5000 && P.x > -7500; }, k: () => G.jobs && G.jobs.sea || 0, end: () => G.st && G.st.f.send || 0,
-  mul(p) { if (p.oc) return 1; const x = ZN(p.x), k = this.k(), e = this.end(); if (x === 5) return 0; if (x === 4) return NORTH.calm() ? 0 : 1; if (!x && NORTH.end()) return (e === 2 ? .7 : 1) * NORTH.ease() * RUB.ease(); return x === 3 ? k === 6 || k === 7 || e === 2 ? 0 : e === 1 ? .35 : 1 : e === 2 ? .7 : 1; },
+  mul(p) { if (p.oc) return 1; const x = ZN(p.x), k = this.k(), e = this.end(); if (x === 5 || x === 6) return 0; if (x === 4) return NORTH.calm() ? 0 : 1; if (!x && NORTH.end()) return (e === 2 ? .7 : 1) * NORTH.ease() * RUB.ease(); return x === 3 ? k === 6 || k === 7 || e === 2 ? 0 : e === 1 ? .35 : 1 : e === 2 ? .7 : 1; },
   hard: (x, z) => { const u = x - SX; return SEARC.some(r => u > r[0] && u < r[2] && z > r[1] && z < r[3]) || onPier(u, z); },
   // корабль у причала: в день выбора и дальше по расписанию
   in() { const e = this.end(), k = this.k(); return k === 7 || e === 2 || e === 1 && (this.lv > 0 || W.day > G.st.f.sday && (W.day - G.st.f.sday) % 4 === 0); }, lamp() { const k = this.k(); return k === 6 ? !!(this.sg && this.sg.on) : k > 6; },

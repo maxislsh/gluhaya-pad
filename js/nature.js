@@ -147,7 +147,7 @@ const RIDGE = {
     const q = this.o = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = -.5; scene.add(q);
   },
   upd() {
-    const o = this.o; if (!o) return; const x = cam.position.x, u = this.m.uniforms, i = x > 1400 ? -1 : x > -900 ? 0 : x > -3000 ? 1 : x > -5000 ? 2 : x > -7500 ? 3 : x > -10500 ? 4 : 5; o.visible = sky.visible && i >= 0 && !DEEP.on && !OCEAN.un; if (!o.visible) return; o.position.set(i === 3 ? Math.min(SX, x + 420) : [0, -2000, -4000, 0, -9000, RX][i], i ? 8 : 0, 0); o.scale.set(i ? .62 : 1, i ? .5 : 1, i ? .62 : 1); u.sea.value = i === 3 ? 1 : 0;
+    const o = this.o; if (!o) return; const x = cam.position.x, u = this.m.uniforms, i = x > 1400 ? -1 : x > -900 ? 0 : x > -3000 ? 1 : x > -5000 ? 2 : x > -7500 ? 3 : x > -10500 ? 4 : x > -13500 ? 5 : 6; o.visible = sky.visible && i >= 0 && !DEEP.on && !OCEAN.un; if (!o.visible) return; o.position.set(i === 3 ? Math.min(SX, x + 420) : [0, -2000, -4000, 0, -9000, RX, EX][i], i === 6 ? -34 : i ? 8 : 0, 0); o.scale.set(i ? .62 : 1, i ? .5 : 1, i ? .62 : 1); u.sea.value = i === 3 ? 1 : 0;
     u.fg.value.copy(sky.material.uniforms.fg.value); u.sc.value.copy(sun.color).multiplyScalar(sun.intensity * .4); u.am.value.copy(hemi.color).multiplyScalar(hemi.intensity * .55); u.sn.value = Math.max(0, W.uSnow.value); u.hz.value = clamp(W.fog * .75 + W.rain * .35 - .08, 0, 1);
   }
 };

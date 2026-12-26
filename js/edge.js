@@ -40,7 +40,7 @@ const INST = { id: 'inst', n: 'Институт', d: 'Светло и тихо. 
   } };
 const RUB = {
   T: 0, it: [], plan: [], K: null, sg: null, bT: 0, lamps: [], POS: { orl: [8.6, 46.6], doc: [-24, 20], kir: [15.6, -27], lav: [24.6, 25], lav7: [38.6, -52] }, BUS: [[8, -52], [-8, -52]], MAIL: [-30, -34], SUIT: [-36.6, -60],
-  get on() { return P.x < -10500; }, k: () => G.jobs && G.jobs.rub || 0, end: () => G.st && G.st.f.rend || 0, calm() { const k = this.k(); return k < 5 || k > 6; }, ease() { return { air: .8, deal: 1.2, shut: .9, home: .65 }[this.end()] || 1; },
+  get on() { return P.x < -10500 && P.x > -13500; }, k: () => G.jobs && G.jobs.rub || 0, end: () => G.st && G.st.f.rend || 0, calm() { const k = this.k(); return k < 5 || k > 6; }, ease() { return { air: .8, deal: 1.2, shut: .9, home: .65 }[this.end()] || 1; },
   open() { return !!NORTH.end() && this.end() !== 'shut' && (W.day > (G.st.f.nday || 0) || this.k() > 0); },
   hold(p) { const u = p.x - RX, a = clamp(u, -108, 108), z = clamp(p.z, -158, 160.6); if (a !== u || z !== p.z && z < 0) { if (!(this.cT > G.time)) { this.cT = G.time + 25; UI.toast('Дальше минное поле и таблички. На большую землю отсюда только автобусом.'); } } p.x = RX + a; p.z = z; },
   read(id) { if (!G.st.notes.includes(id)) G.st.notes.push(id); G.st.f['n_' + id] = 1; SND.play('quest'); UI.note(...SNOTE[id]); SKILL.add('surv', 2); const f = G.st.f; if (this.k() === 3 && f.n_rub1 && f.n_rub2) G.jobs.rub = 4; if (id === 'rub3') this.alarm(); this.T = 0; SAVE.now(); },
