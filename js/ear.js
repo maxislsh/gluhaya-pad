@@ -45,8 +45,8 @@ const QT = {
   },
   seen(e) { const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz) || 1, v = this.EN(); return !P.dead && d < 70 && (dx * v.x + dz * v.z) / d > .62 && clearLine(V3(e.x, e.y + 1.4, e.z), P.eye()); },
   step(e, dt) {
-    const d = Math.hypot(P.x - e.x, P.z - e.z), K_ = e.K; e.at = Math.max(0, e.at - dt); e.lk = damp(e.lk, e.low, 5, dt); e.spring(dt); e.cdn = (e.cdn || 0) - dt; e.rasp = 9; const day = !DEEP.on && !P.roof && W.night < .35;
-    if (e.held > 0) { e.held -= dt; e.v = 0; e.pose(dt); return; } if ((e.qT = (e.qT || 0) - dt) < 0) { e.qT = .15; e.lt = this.lit(e); e.sn = day && this.seen(e); }
+    const d = Math.hypot(P.x - e.x, P.z - e.z), K_ = e.K; e.at = Math.max(0, e.at - dt); e.lk = damp(e.lk, e.low, 5, dt); e.spring(dt); e.cdn = (e.cdn || 0) - dt; e.rasp = 9; const day = e.mq || !DEEP.on && !P.roof && W.night < .35;
+    if (e.held > 0) { e.held -= dt; e.v = 0; e.pose(dt); return; } if ((e.qT = (e.qT || 0) - dt) < 0) { e.qT = .15; e.lt = e.mq ? 0 : this.lit(e); e.sn = day && this.seen(e); }
     // заметил ли: слышит дыхание вблизи и любой шум издалека
     if (e.st !== 'chase' && !P.dead && (d < (P.cr ? 6 : 15) || d < P.noise * 1.3 || e.gt)) e.chase(); if (e.st === 'chase') { e.t -= dt; if (d < 26) e.t = Math.max(e.t, 5); if (e.t < 0 || P.dead) { e.st = 'idle'; e.t = 4; } }
     const face = k => { e.yaw += clamp(angDiff(e.yaw, Math.atan2(P.x - e.x, P.z - e.z)), -dt * k, dt * k); }, fl = e.flee > 0; e.fz = 0; if (e.lt && !fl) { e.bk_ = (e.bk_ || 0) + dt * (e.lt === 2 ? 1 : .8); if (e.lt === 1 && EAR.sg) e.hp -= dt * 8; if (e.hp <= 0) { e.die(0, 0, {}); return; } if (e.bk_ > (e.lt === 2 ? 1.9 : 3.4)) { e.bk_ = 0; e.flee = rnd(3.2, 5); SND.at('rasp', e.x, e.z); e.fa_ = Math.atan2(e.x - P.x, e.z - P.z) + rnd(-.6, .6); } } else e.bk_ = Math.max(0, (e.bk_ || 0) - dt * .5);
@@ -71,7 +71,7 @@ const QT = {
 }
 const EAR = {
   T: 0, it: [], plan: [], lamps: [], sp: [], DSH: [0, -34], GEN: [-49, 37], H: [0, 0], PNL: [], fig: [], az: .5, el: 0,
-  get on() { return P.x < -13500; }, k: () => G.jobs && G.jobs.ear || 0, end: () => G.st && G.st.f.eend || 0, calm() { const k = this.k(); return k === 7 && W.night < .4; }, rend: () => RUB.end(),
+  get on() { return P.x < -13500 && P.x > -16500; }, k: () => G.jobs && G.jobs.ear || 0, end: () => G.st && G.st.f.eend || 0, calm() { const k = this.k(); return k === 7 && W.night < .4; }, rend: () => RUB.end(),
   open() { return !!RUB.end() && W.day > (G.st.f.rday || 0); }, ease() { return { lull: .7, call: .85, mute: .85 }[this.end()] || 1; },
   hold(p) { if (this.rd) return; const u = p.x - EX, d = EAR_D(u, p.z); if (d < 106) { this.lg = [p.x, p.z]; return; } if (this.lg) { p.x = this.lg[0]; p.z = this.lg[1]; } else { p.x = EX + u * .9; p.z *= .9; } if (!(this.cT > G.time)) { this.cT = G.time + 20; UI.toast('Дальше обрыв. Под ним только облака.'); } },
   read(id) { if (!G.st.notes.includes(id)) G.st.notes.push(id); G.st.f['n_' + id] = 1; SND.play('quest'); UI.note(...SNOTE[id]); SKILL.add('surv', 2); this.T = 0; SAVE.now(); },
@@ -259,7 +259,7 @@ const EAR = {
     if (k === 6) a(.5, 'Решите судьбу зеркала', 'Пульт в комнате за залом Хора.', deep ? { x: EARL.con[0], z: EARL.con[1], r: 3 } : { x: EARL.E[0], z: EARL.E[2] + 1, r: 3 }); return L;
   },
   /* ----- каждый кадр ----- */
-  vis() { const o = P.x < -13500; this.cl.visible = o; if (this.gls) this.gls.visible = o; this.dg.visible = o; },
+  vis() { const o = P.x < -13500 && P.x > -16500; this.cl.visible = o; if (this.gls) this.gls.visible = o; this.dg.visible = o; },
   upd(dt) {
     if (!G.st || !G.st.f || !this.cl) return; if (this.rd) this.roll(dt); const on = this.on; if (on !== this.was) { this.was = on; this.q0 = this.q1 = this.q2 = this.gd = 0; if (!on && this.sg) this.sync(); } this.vis(); this.T -= dt; const tick = this.T < 0; if (tick) this.T = .5; const deep = DEEP.at(P.x) === EARL; if (!this.rd && tick) this.place();
     if (deep) { this.hall(dt); QT.talk(dt); if (!this.nd) { this.nd = 1; if (this.k() > 5) for (const e of ENEMY.L) if (e.sk_ === 'quiet') e.kill(), e.x = 1e6; } return; } if (this.nd) { this.nd = 0; this.hal = null; $('bossb').hidden = true; this.cg.visible = false; this.ring.visible = false; } if (this.rd || DEEP.on || P.dead && !this.sg) return; if (tick && (on || this.open() && Math.hypot(P.x - this.H[0], P.z - this.H[1]) < 130)) this.fill(); if (!on) return; if (tick) this.foes(); if (this.sg) this.siege(dt); this.turn(dt); QT.talk(dt);
