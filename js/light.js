@@ -19,7 +19,7 @@ const LIT = {
   upd(dt) {
     const ins = DEEP.on || P.roof, k = DEEP.on ? .015 : P.roof ? .22 : 1; if (this.pm && (Math.abs(k - this.k) > .1 || Math.abs(W.t - this.h) > .25)) this.bake(k);
     const e = DEEP.on ? 1.12 : ins ? lerp(2.1, 1.6, W.night) : lerp(1, 1.5, W.night) * (1 + W.rain * .15) * lerp(1, .64, clamp(W.uSnow.value * 1.3, 0, 1) * (1 - W.night)); this.ex = Math.abs(e - this.ex) > .6 && dt > .04 ? e : damp(this.ex, e, 1.6, dt);
-    if (!DEEP.on && !OCEAN.un) { sun.intensity *= 1.22; if (scene.fog.far > 400) scene.fog.far = Math.min(SEA.on && P.x < SX - 330 ? 850 : 1e4, scene.fog.far * 1.22); /* дальше 900 м берег обрезан, прячем его в дымке */ scene.fog.color.multiplyScalar(.9); sky.material.uniforms.fg.value.copy(scene.fog.color); hemi.intensity *= lerp(.8, .95, W.night); }
+    if (!DEEP.on && !OCEAN.un) { sun.intensity *= 1.22; if (scene.fog.far > 400) scene.fog.far = Math.min(SEA.on && P.x < SX - 330 ? 850 : 1e4, scene.fog.far * 1.22); /* дальше 900 м берег обрезан, прячем его в дымке */ scene.fog.color.multiplyScalar(.9 * (1 - .24 * W.rain)); sky.material.uniforms.fg.value.copy(scene.fog.color); hemi.intensity *= lerp(.8, .95, W.night); }
   }
 };
 // в окружении оставляем только блики: рассеянный свет уже даёт полусфера

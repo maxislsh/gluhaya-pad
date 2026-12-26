@@ -5,9 +5,9 @@ const VQ = [ // hi: подробный мир, fx: проходы картинк
 ];
 OPT.fov = OPT.fov ?? 70; OPT.bob = OPT.bob ?? 1; OPT.shp = OPT.shp ?? .16; OPT.keep = OPT.keep ?? 2; OPT.fpsc = OPT.fpsc ?? 0; if (OPT.q === undefined) { OPT.q = OPT.fx > 1 ? 2 : OPT.fx; const q = VQ[OPT.q]; Object.assign(OPT, { res: q.fx ? 1 : .85, gr: q.hi ? 2 : 1, sh: q.hi ? 2 : 1, nr: q.hi ? 1 : 0 }); }
 const VID = {
-  GR: [[3000, 34], [7000, 44], [26000, 72], [42000, 86]], SH: [[512, 26], [1024, 32], [2048, 48], [4096, 62]], NR: [TOUCH ? 30 : 36, 62, 88], KEEP: [1e9, 36, 25, 18.5], k: 1, slow: 16, n: 0, up: 0, ups: 0, low: 0,
+  GR: [[3000, 34], [7000, 44], [26000, 72], [42000, 86]], SH: [[512, 26], [1024, 32], [2048, 48], [4096, 62]], NR: [TOUCH ? 30 : 36, 62, 88], KEEP: [1e9, 36, 25, 18.5], k: 1, slow: 16, n: 0, up: 0, ups: 0, low: 0, rl: 0,
   grass() { return this.GR[OPT.gr] || this.GR[1]; }, nr() { return this.NR[OPT.nr] || 62; }, save() { store.set('opt', OPT); },
-  px() { return Math.max(.4, Math.min(devicePixelRatio || 1, OPT.q > 2 ? 2 : OPT.hi ? 1.75 : TOUCH ? 1.4 : 1) * (OPT.res || 1) * this.k); },
+  px() { return Math.max(.4, Math.min(devicePixelRatio || 1, OPT.q > 2 ? 2 : OPT.hi || OPT.rich ? 1.75 : TOUCH ? 1.4 : 1) * (OPT.res || 1) * this.k); },
   gpu() { if (this.g !== undefined) return this.g; let s = ''; try { const c = R3.getContext(), e = c.getExtension('WEBGL_debug_renderer_info'); s = String(c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER) || ''); } catch { } const m = s.match(/ANGLE \([^,]*, (.*?)(?: Direct3D| OpenGL| Vulkan|, |\))/); return this.g = (m ? m[1] : s).replace(/\(R\)|\(TM\)|\(0x[0-9a-f]+\)|ANGLE Metal Renderer: /gi, '').replace(/\s+/g, ' ').trim(); },
   soft() { return /swiftshader|llvmpipe|basic render|software/i.test(this.gpu()); }, weak() { return /intel/i.test(this.gpu()) && !/arc/i.test(this.gpu()); },
   // первый запуск: по названию видеокарты берём набор полегче, потом замеряем кадр и, если тяжело, спускаемся ниже
@@ -16,17 +16,22 @@ const VID = {
   async auto(w) {
     if (OPT.auto || navigator.webdriver && !window.AUTO) return; await w('Подбираю графику…'); const old = OPT.q; try { TREES.upd(); title(0); for (let i = OPT.q; i >= 0; i--) { if (i !== OPT.q) { this.set(i); title(0); await new Promise(r => setTimeout(r, 20)); } const m = this.ms(); if (m < 12.5) break; if (!i && m > 24) { OPT.res = .65; resize(); } } } catch (e) { console.error(e); } OPT.auto = 1; this.save(); if (OPT.q !== old) setTimeout(() => UI.toast(`Графика подобрана под ваш компьютер: «${VQ[OPT.q].n}». Поменять можно в настройках.`), 1500);
   },
-  lite() { const L = !OPT.hi; for (const m of [MAT, MATV, GMAT_, PHOTO.gm]) if (m && m.defines && (m.defines.LITE !== undefined) !== L) { if (L) m.defines.LITE = 1; else delete m.defines.LITE; m.needsUpdate = true; } },
+  lite() { const L = !OPT.hi && !OPT.rich; for (const m of [MAT, MATV, GMAT_, PHOTO.gm]) if (m && m.defines && (m.defines.LITE !== undefined) !== L) { if (L) m.defines.LITE = 1; else delete m.defines.LITE; m.needsUpdate = true; } },
   // применить всё сразу, без перезагрузки страницы
   apply(w) {
     this.lite();     this.k = 1; this.ups = 0; this.slow = 16; const S = this.SH[OPT.sh] || this.SH[1], s = sun.shadow; if (s.mapSize.x !== S[0] || W.sr !== S[1]) { s.map?.dispose(); s.map = null; s.mapSize.set(S[0], S[0]); W.sr = S[1]; const c = s.camera; c.left = c.bottom = -W.sr; c.right = c.top = W.sr; c.updateProjectionMatrix(); }
     const key = OPT.gr + '|' + OPT.hi; if (this.gk !== key && w !== 0) { for (const [n, f] of [['grass', makeGrass], ['leaves', makeLeaves]]) { const o = W[n], v = o.visible; scene.remove(o); o.geometry.dispose(); o.material.dispose(); f(); W[n].visible = v; } } this.gk = key; W.grass.geometry.instanceCount = this.grass()[0]; if (TREES.far) TREES.upd(true); GFX.mSh && (GFX.mSh.uniforms.k.value = OPT.shp); resize();
   },
-  set(i) { const q = VQ[i]; Object.assign(OPT, { q: i, hi: q.hi, fx: q.fx, res: q.res, gr: q.gr, sh: q.sh, nr: q.nr }); this.apply(); },
+  set(i) { const q = VQ[i]; Object.assign(OPT, { q: i, hi: q.hi, fx: q.fx, res: q.res, gr: q.gr, sh: q.sh, nr: q.nr }); OPT.rich = i === 1 && OPT.rok ? 1 : 0; if (OPT.rich) OPT.fx = 2; this.apply(); },
+  // сильный телефон: рельеф поверхностей, дальние тени и отражённый свет; проверяем один раз и оставляем, если кадр лёгкий
+  async rich(w) {
+    if (!TOUCH || OPT.a20 || navigator.webdriver && !window.AUTO || this.soft()) return; OPT.a20 = 1; if (OPT.q !== 1 || !GFX.ok) return this.save(); await w('Проверяю картинку получше…'); const fx = OPT.fx; try { OPT.rok = 1; this.set(1); TREES.upd(); title(0); await new Promise(r => setTimeout(r, 30)); const m = this.ms(9); if (m > 10.5) { OPT.rok = 0; OPT.rich = 0; OPT.fx = fx; this.apply(); } } catch (e) { console.error(e); OPT.rok = OPT.rich = 0; OPT.fx = fx; this.apply(); } this.save();
+  },
   // держит кадры: сначала реже трава, потом ниже чёткость; возвращает обратно, когда стало легко
   frame(raw) {
     if (raw < 200) this.slow = lerp(this.slow, raw, .03); this.ft = (this.ft || 0) + raw; this.fn = (this.fn || 0) + 1; if (raw < 400) this.worst = Math.max(this.worst || 0, raw); if (this.ft > 500) { this.fps = 1000 * this.fn / this.ft; if (OPT.fpsc) this.show(); this.ft = this.fn = this.worst = 0; }
-    if (++this.n % 90) return; const T = this.KEEP[OPT.keep] || 25, g = W.grass.geometry, N = this.grass()[0]; if (this.slow > T) { this.up = 0; if (g.instanceCount > N * .3) g.instanceCount = Math.floor(g.instanceCount * .7); else if (this.k > .7) { this.k -= .1; resize(); } else if (!DEEP.on && ++this.low === 12 && this.slow > 36 && OPT.q) UI.toast('Игра идёт рывками. Откройте «Настройки», «Графика» и нажмите «Подобрать под мой компьютер».'); }
+    if (++this.n % 90) return; const T = this.KEEP[OPT.keep] || 25, g = W.grass.geometry, N = this.grass()[0]; if (this.slow > T && OPT.rich && this.slow > 21 && ++this.rl > 2) { this.rl = 0; OPT.rok = OPT.rich = 0; OPT.fx = 1; this.apply(); this.save(); return; }
+    if (this.slow > T) { this.up = 0; if (g.instanceCount > N * .3) g.instanceCount = Math.floor(g.instanceCount * .7); else if (this.k > .7) { this.k -= .1; resize(); } else if (!DEEP.on && ++this.low === 12 && this.slow > 36 && OPT.q) UI.toast('Игра идёт рывками. Откройте «Настройки», «Графика» и нажмите «Подобрать под мой компьютер».'); }
     else if (this.slow < Math.min(17.4, T * .75) && this.ups < 2) { if (++this.up > 12) { this.up = 0; if (this.k < 1) { this.ups++; this.k = Math.min(1, this.k + .1); resize(); } else if (g.instanceCount < N) { this.ups++; g.instanceCount = N; } } } else this.up = 0;
   },
   show() { let e = $('fps'); if (!e) { e = document.createElement('div'); e.id = 'fps'; document.body.append(e); } e.hidden = !OPT.fpsc; if (OPT.fpsc && this.fps) { const f = Math.round(this.fps); e.className = f < 30 ? 'bad' : f < 50 ? 'mid' : ''; e.textContent = `${f} к/с, худший кадр ${Math.round(this.worst || 0)} мс, чёткость ${Math.round(R3.getPixelRatio() / Math.min(devicePixelRatio || 1, 9) * 100)}%`; } },
