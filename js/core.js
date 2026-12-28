@@ -22,10 +22,19 @@ const DIF = [{ n: 'Спокойно', dmg: .55, z: .7, need: .7 }, { n: 'Обы�
 /* ---------- ввод ---------- */
 const inp = { x: 0, y: 0, tx: 0, ty: 0, dx: 0, dy: 0, fire: false, aim: false, run: false, keys: {}, hits: {} };
 const hit = k => { if (inp.hits[k]) { inp.hits[k] = false; return true; } return false; };
-addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; if (['Tab', 'Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); if (!e.repeat) inp.hits[e.code] = true; inp.keys[e.code] = true; });
-addEventListener('keyup', e => { inp.keys[e.code] = false; });
-addEventListener('blur', () => { inp.keys = {}; inp.fire = inp.aim = false; });
+// клавиши молчат, только пока человек печатает текст: ползунок или скрытое поле в фокусе не мешают
+const typing = () => { const e = document.activeElement; return !!e && (e.tagName === 'TEXTAREA' || e.tagName === 'INPUT' && !/range|checkbox|radio|button/.test(e.type)) && !!e.offsetWidth; };
+// в игре сочетания вроде Ctrl+S, Ctrl+D и Alt не достаются браузеру; служебные клавиши F и Ctrl+Shift остаются ему
+const inGame = () => typeof G !== 'undefined' && G.on && !UI.open, ours = e => ['Tab', 'Space', 'ArrowUp', 'ArrowDown'].includes(e.code) || inGame() && !/^F\d/.test(e.code) && !e.metaKey && !(e.ctrlKey && e.shiftKey);
+addEventListener('keydown', e => { if (typing()) return; if (ours(e)) e.preventDefault(); if (!e.repeat) inp.hits[e.code] = true; inp.keys[e.code] = true; });
+addEventListener('keyup', e => { inp.keys[e.code] = false; if (/^Alt/.test(e.code) && inGame()) e.preventDefault(); });
+addEventListener('blur', () => { inp.keys = {}; inp.fire = inp.aim = inp.up = false; });
+// Ctrl+W браузер отдаёт только себе: переспрашиваем, чтобы вкладка не закрылась посреди боя
+addEventListener('beforeunload', e => { if (inGame() && (inp.keys.ControlLeft || inp.keys.ControlRight)) { e.preventDefault(); e.returnValue = ''; } });
+// кнопки мыши: каждая сама по себе; щелчок короче одного кадра всё равно считается выстрелом
+const mouseBtn = (b, on) => { if (b === 2) inp.aim = on; if (b !== 0) return; if (on) { inp.fire = true; inp.up = inp.seen = false; } else if (inp.seen) inp.fire = false; else inp.up = true; };
 function pollInput() {
+  if (inp.up && inp.seen) inp.fire = inp.up = false; inp.seen = true;
   const k = inp.keys, on = (...c) => c.some(q => k[q]) ? 1 : 0;
   inp.x = clamp(on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + inp.tx, -1, 1); inp.y = clamp(on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') + inp.ty, -1, 1);
   inp.run = !!on('ShiftLeft', 'ShiftRight') || Math.hypot(inp.tx, inp.ty) > .93;
