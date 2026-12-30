@@ -34,7 +34,7 @@ const OCEAN = {
     else if (h > -1.1 || groundAt(P.x, P.z, P.y) > .3) { this.s = 0; const g = standAt(P.x, P.z, P.y); P.y = g; P.h = clamp(eye - g, .55, 1.66); P.wetB = Math.min(1, P.wetB + .2); }
     if (this.s) { if (P.cr) { P.cr = false; if (!inp.keys.KeyC) this.imp = -2.2; } inp.fire = inp.aim = false; if (P.hand) { P.equip(null); UI.toast('В воде оружие не удержать.'); } } return this.s;
   },
-  sp(dt, v) { const f = (inp.keys.ShiftLeft || inp.run) && P.st > 4 && Math.hypot(inp.x, inp.y) > .1, H = P.eq.body && IT[P.eq.body.id].hyd; if (f) P.st = Math.max(0, P.st - dt * 17); return (f ? .98 : .66) * (H ? 1.2 : 1) * (!v && this.un && inp.y > 0 ? Math.max(.25, Math.cos(P.pitch)) : 1); },
+  sp(dt, v) { const f = (inp.keys.ShiftLeft || inp.run) && !P.tired && Math.hypot(inp.x, inp.y) > .1, H = P.eq.body && IT[P.eq.body.id].hyd; if (f) P.st = Math.max(0, P.st - dt * 17); return (f ? .98 : .66) * (H ? 1.2 : 1) * (!v && this.un && inp.y > 0 ? Math.max(.25, Math.cos(P.pitch)) : 1); },
   // высота глаз над дном меняется плавно: гребок, взгляд, всплытие
   lv(dt, g, ce) {
     const top = SEL + .13 - .55, k = inp.keys, up = (k.Space ? 1 : 0) - (k.KeyC ? 1 : 0), sw = inp.y * Math.sin(P.pitch) * 3.1 * this.sp(0, 1), near = P.y > top - .25; if (inp.hits.Space && !k.Space) this.imp = 2.2; inp.hits.Space = false; let tv = up * 1.9 + (near && P.pitch > -.42 && sw < 0 ? 0 : sw) + this.imp; if (near && !up && !this.imp && tv > -.4) tv = (top - P.y) * 3; else if (!up && !sw) tv += this.air0 ? .05 : .16; this.imp = damp(this.imp, 0, 1.6, dt); if (Math.abs(this.imp) < .05) this.imp = 0; this.v = damp(this.v, tv, 4, dt);
