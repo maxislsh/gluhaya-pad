@@ -15,13 +15,15 @@ const SKIN = {
     if (t === 'Управление') B.querySelectorAll('td:first-child').forEach(e => { if (!TOUCH) e.innerHTML = e.textContent.split(/( или | и |, )/).map(s => /^( или | и |, )$/.test(s) ? ` ${s.trim()} ` : /^([A-Z] )+[A-Z]$/.test(s) ? s.split(' ').map(c => `<kbd>${c}</kbd>`).join('') : /^(1–6|[A-Z]|Tab|Shift|Esc|Пробел)$/.test(s) ? `<kbd>${s}</kbd>` : esc(s)).join(''); });
     B.querySelectorAll('input[type=range]').forEach(i => { const f = () => i.style.setProperty('--v', (i.value - i.min) / (i.max - i.min) * 100 + '%'); f(); i.addEventListener('input', f); });
   },
-  tabs() { const o = UI.open, T = $('tabs'), on = o === 'inv' || o === 'mapv'; T.hidden = !on; if (on) for (const b of T.children) b.classList.toggle('on', b.dataset.t === o); },
+  tabs() { const o = UI.open, T = $('tabs'), on = o === 'inv' || o === 'mapv'; T.hidden = !on; if (on) for (const b of T.children) b.classList.toggle('on', b.dataset.t === (o === 'mapv' && this.tab === 'goal' && !RAID.on ? 'quest' : o)); },
+  // «Задания» и «Карта» — один экран: слева карта, справа список заданий или мест
+  open(k) { if (k === 'goal') this.tab = 'goal'; else if (this.tab === 'goal') this.tab = 'leg'; UI.map(); },
   /* ---------- карта ---------- */
   z: 1, x: 0, y: 0, tab: 'goal',
   at() { const w = $('mapw').clientWidth || 1; this.z = clamp(this.z, 1, 3.4); this.x = clamp(this.x, w * (1 - this.z), 0); this.y = clamp(this.y, w * (1 - this.z), 0); $('map').style.transform = `translate(${this.x}px,${this.y}px) scale(${this.z})`; },
   zoom(k, cx, cy) { const w = $('mapw').clientWidth; cx ??= w / 2; cy ??= w / 2; const z = clamp(this.z * k, 1, 3.4), f = z / this.z; this.x = cx - (cx - this.x) * f; this.y = cy - (cy - this.y) * f; this.z = z; this.at(); },
   go(x, y) { const w = $('mapw').clientWidth; this.z = Math.max(this.z, 2.2); this.x = w / 2 - x / 1100 * w * this.z; this.y = w / 2 - y / 1100 * w * this.z; this.at(); },
-  setTab(t) { this.tab = t; $('mapv').querySelector('aside').dataset.t = t; for (const b of $('mt').children) b.classList.toggle('on', b.dataset.t === t); },
+  setTab(t) { this.tab = t; $('mapv').querySelector('aside').dataset.t = t; for (const b of $('mt').children) b.classList.toggle('on', b.dataset.t === t); if (!RAID.on) $('mapv').querySelector('aside h2').textContent = t === 'goal' ? 'Задания' : t === 'leg' ? 'Карта' : 'Записки'; this.tabs(); },
   // сгибы, сетка и поля бумажной карты
   paper(g, S) {
     if (!this.pp) {
@@ -54,7 +56,7 @@ const SKIN = {
     UI.show = function (id) { show.call(this, id); if (id !== 'menu') set(0); SKIN.tabs(); }; UI.close = function () { const o = this.open; close.call(this); if (!this.open) { set(0); $('menu').className = 'pan'; } if (o === 'mapv') SKIN.z = 1; SKIN.tabs(); };
     UI.menu = function (t, R, l) { const M = $('menu'), y = SKIN.last === t ? M.scrollTop : 0; menu.call(this, t, R, l); SKIN.menu(t); SKIN.last = t; M.scrollTop = y; };
     UI.map = function () { const o = this.open === 'mapv'; map.call(this); const r = RAID.on && RAID.c; if (r) { const l = RAID.l, k = 1100 / (l.L + 14); SKIN.me = [(P.x - l.X + 7) * k, 550 + (P.z - l.Z - 9.75) * k]; } if (!o) { SKIN.z = 1; SKIN.x = SKIN.y = 0; } $('mapv').querySelector('aside').dataset.t = r ? 'raid' : SKIN.tab; $('mnotes').dataset.n = G.notes.length; SKIN.at(); if (!r) SKIN.setTab(SKIN.tab); };
-    $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t; if (UI.open === 'inv') SAVE.now(); if (t === 'inv') UI.inv(true); else if (t === 'mapv') UI.map(); else if (t === 'menu') UI.pause(); else UI.close(); }; this.mapEv();
+    $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t; if (UI.open === 'inv') SAVE.now(); if (t === 'inv') UI.inv(true); else if (t === 'quest') this.open('goal'); else if (t === 'mapv') this.open('map'); else if (t === 'menu') UI.pause(); else UI.close(); }; this.mapEv();
     // в меню работают цифры и Esc
     addEventListener('keydown', e => { if (e.repeat || UI.open !== 'menu' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName) && e.code !== 'Escape') return; const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code); if (n && $('mb').classList.contains('num')) { const b = [...$('mb').children].filter(b => b.tagName === 'BUTTON')[n[1] - 1]; if (b && !b.disabled) b.click(); } else if (e.code === 'Escape' && !UI.lock) UI.close(); });
   }

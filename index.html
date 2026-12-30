@@ -19,7 +19,7 @@
 <canvas id="c" aria-label="Игровой мир"></canvas>
 <div id="hud" hidden>
   <div id="comp" aria-hidden="true"><div id="cstrip"></div><i></i></div>
-  <button id="goal" aria-label="Текущая цель, открыть карту"><b></b><span></span></button>
+  <button id="goal" aria-label="Текущее задание, открыть список"><b></b><em></em><span></span></button>
   <div id="frost"></div><div id="clock"></div>
   <div id="cross"></div><div id="scope" hidden></div>
   <div id="prompt" hidden></div>
@@ -61,7 +61,7 @@
   <section id="self"><h2>На себе</h2><div id="eq"></div></section>
   <button class="x" aria-label="Закрыть">Закрыть</button>
 </div>
-<nav id="tabs" hidden><button data-t="inv">Вещи<kbd>Tab</kbd></button><button data-t="mapv">Карта<kbd>M</kbd></button><button data-t="menu">Пауза</button><button data-t="">Закрыть<kbd>Esc</kbd></button></nav>
+<nav id="tabs" hidden><button data-t="inv">Вещи<kbd>Tab</kbd></button><button data-t="quest">Задания<kbd>O</kbd></button><button data-t="mapv">Карта<kbd>M</kbd></button><button data-t="menu">Пауза</button><button data-t="">Закрыть<kbd>Esc</kbd></button></nav>
 <div id="mapv" class="pan" hidden><div id="mapw"><canvas id="map"></canvas><div id="zoom"><button data-z="1.5" aria-label="Ближе">+</button><button data-z=".667" aria-label="Дальше">−</button><button data-z="me" aria-label="Показать, где вы">◎</button></div></div><aside data-t="goal"><h2>Карта долины</h2><div id="mt"><button data-t="goal">Задания</button><button data-t="leg">Места</button><button data-t="notes">Записки</button></div><p id="mgoal"></p><ul id="leg"></ul><p id="mnotes"></p></aside><button class="x">Закрыть</button></div>
 <div id="note" class="pan" hidden><article><h2></h2><p></p><button class="x">Убрать</button></article></div>
 <div id="menu" class="pan" hidden><div class="card"><h2></h2><div id="mb"></div></div></div>
