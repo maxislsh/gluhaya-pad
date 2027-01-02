@@ -99,7 +99,7 @@ class Lift {
 /* ---------- город ---------- */
 const TWR = {
   T: 0, M: [], plan: [], LF: [], ZP: [], lampP: [], neon: [], it: [], box_: [], G: [250, 550], IN: [-17987, 66], F: [], man_: [],
-  get on() { return P.x < -16500; }, v() { return G.lf.tw || (G.lf.tw = { s: {}, n: 0, c: null, day: 0, d: [] }); },
+  get on() { return P.x < -16500 && P.x > -19500; }, v() { return G.lf.tw || (G.lf.tw = { s: {}, n: 0, c: null, day: 0, d: [] }); },
   pw() { if (this.v().day) return true; const h = W.t; return (h >= 21 || h < 5) && !(this.cut > 0); }, nite() { return W.t >= 21 || W.t < 5; },
   hold(p) { if (this.rd) return; const x = clamp(p.x, VX - 166, VX + 166), z = clamp(p.z, -166, 166); if ((x !== p.x || z !== p.z) && !(this.cT > G.time)) { this.cT = G.time + 20; UI.toast('Дальше улицы завалены рухнувшими домами.'); } p.x = x; p.z = z; },
   glm() { return this.gm || (this.gm = new THREE.MeshStandardMaterial({ color: 0x8fb0b8, roughness: .08, metalness: .2, transparent: true, opacity: .16, depthWrite: false })); },
@@ -407,7 +407,7 @@ const CLM = {
 };
 { const S_ = Sick.prototype, st = S_.step, ps = S_.pose; S_.step = function (dt) { if (this.sk_ === 'climb' && CLM.step(this, dt)) return; return st.call(this, dt); }; S_.pose = function (dt) { if (this.sk_ === 'climb' && (this.wl || this.jv)) { if (this.m) return; } ps.call(this, dt); if (this.sk_ === 'climb') CLM.pose(this, dt); }; const di = S_.die; S_.die = function (...a) { di.apply(this, a); if (this.sk_ === 'mach') TWL.dead(this); };
   // на улицах Верхнегорска никто не появляется внутри башен и на крышах
-  const sp = ENEMY.spawn; ENEMY.spawn = function (x, z, pl, kind) { if (x < -16500 && !kind) { const u = x - VX; if (TWR.CR.some(b => Math.abs(u - b[0]) < b[2] / 2 + 1 && Math.abs(z - b[1]) < b[3] / 2 + 1) || Math.abs(u - TWR.D.u) < 31 && Math.abs(z - TWR.D.z) < 21 || Math.abs(u) > 160) return; } return sp.call(this, x, z, pl, kind); }; }
+  const sp = ENEMY.spawn; ENEMY.spawn = function (x, z, pl, kind) { if (x < -16500 && x > -19500 && !kind) { const u = x - VX; if (TWR.CR.some(b => Math.abs(u - b[0]) < b[2] / 2 + 1 && Math.abs(z - b[1]) < b[3] / 2 + 1) || Math.abs(u - TWR.D.u) < 31 && Math.abs(z - TWR.D.z) < 21 || Math.abs(u) > 160) return; } return sp.call(this, x, z, pl, kind); }; }
 /* ---------- станция «Вокзальная», тоннель и «Театральная» ---------- */
 const TWL = { id: 'voks', n: 'Станция «Вокзальная»', d: 'Живые люди, свет и горячий чай', x: VX + 14.8, z: 66, a: -Math.PI / 2, at: [2.4, 4, -Math.PI / 2], t: 3, ic: 'home', out: 'metro', sg: 'МЕТРО  ВОКЗАЛЬНАЯ', ow: 4,
   rooms: [[0, 0, 8, 8, 'conc', 3.4], [8, -9, 52, 17, 'verm', 7], [18, 17, 28, 24, 'verm', 3.2], [32, 17, 42, 24, 'verm', 3.2], [14, -17, 30, -9, 'verm', 3.2], [34, -17, 46, -9, 'conc', 3.2], [52, 10.5, 84, 16.5, 'tub', 4.6], [84, -9, 130, 17, 'vert', 8], [130, 1, 140, 7, 'conc', 3.4], [100, 17, 114, 24, 'conc', 3.2]],
